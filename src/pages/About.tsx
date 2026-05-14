@@ -1,0 +1,87 @@
+import { Reveal, StaggerReveal } from '../components/shared/RevealOnScroll';
+
+export default function About() {
+  return (
+    <div className="pt-24 pb-24 bg-bg min-h-screen">
+      <div className="max-w-4xl mx-auto px-6">
+        <Reveal>
+          <h1 className="font-serif text-5xl md:text-6xl text-primary text-center mb-8 tracking-tight">Built by women, <br className="hidden md:block"/>for women in business.</h1>
+          <p className="text-lg text-muted text-center max-w-2xl mx-auto mb-20 leading-relaxed">
+            What started as a Facebook group during the pandemic has evolved into a 1.5 Lakh strong movement of female economic empowerment in Bangalore.
+          </p>
+        </Reveal>
+
+        <Reveal delay={0.2}>
+           <div className="w-full aspect-[21/9] bg-trust border border-border rounded-3xl mb-24 flex items-center justify-center overflow-hidden">
+             <span className="text-muted text-sm font-medium tracking-wide">[ BWP Story / Video Placeholder ]</span>
+           </div>
+        </Reveal>
+
+        <div className="space-y-32">
+          {/* Swati */}
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <Reveal className="order-2 md:order-1">
+              <h2 className="font-serif text-4xl text-primary mb-2">Swati Desai</h2>
+              <p className="text-gold font-medium uppercase tracking-widest text-xs mb-6">Founder, WFC & BWP</p>
+              <div className="space-y-4 text-charcoal/80 text-sm leading-relaxed mb-6">
+                <p>
+                  As the architect behind Bangalore Women Power, Swati has spent the last half-decade understanding the exact pain points of micro-entrepreneurs. She recognized that free communities hit a ceiling: they offer reach, but lack the structured trust required for high-ticket commercial transactions.
+                </p>
+                <p>
+                  WFC is her answer to the "missing middle"—a space that takes the immense distribution power of BWP and applies rigorous, business-first mechanics to ensure every member earns a return on their time and money.
+                </p>
+              </div>
+            </Reveal>
+            <Reveal className="order-1 md:order-2" delay={0.2}>
+               <div className="aspect-[4/5] bg-coral/10 rounded-[32px] border border-border p-4">
+                 <div className="w-full h-full bg-white rounded-[24px] flex items-center justify-center text-sm text-muted shadow-sm">
+                   [ Photo ]
+                 </div>
+               </div>
+            </Reveal>
+          </div>
+
+          {/* Ronak */}
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <Reveal delay={0.2}>
+               <div className="aspect-[4/5] bg-forest/10 rounded-[32px] border border-border p-4">
+                 <div className="w-full h-full bg-white rounded-[24px] flex items-center justify-center text-sm text-muted shadow-sm">
+                   [ Photo ]
+                 </div>
+               </div>
+            </Reveal>
+            <Reveal>
+              <h2 className="font-serif text-4xl text-primary mb-2">Ronak Desai</h2>
+              <p className="text-gold font-medium uppercase tracking-widest text-xs mb-6">Strategic Advisor, AI & Growth</p>
+              <div className="space-y-4 text-charcoal/80 text-sm leading-relaxed mb-6">
+                <p>
+                  With a 15-year career spanning growth leadership at Ola, Mahindra, and Repos Energy, Ronak brings enterprise-grade operational muscle to WFC.
+                </p>
+                <p>
+                  Beyond operational strategy, Ronak leads the WFC AI & Tech curriculum. With an audience of over 16,000 digital practitioners, he translates complex AI workflows into actionable, daily tools for solopreneurs—leveling the playing field against well-funded competitors.
+                </p>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+
+        {/* Quote Block */}
+        <Reveal className="mt-32">
+          <div className="bg-primary text-white rounded-[32px] p-12 md:p-20 text-center relative overflow-hidden border border-gold/30">
+             <div className="absolute top-0 right-10 text-[120px] font-serif text-gold/20 leading-none select-none">"</div>
+             <p className="font-serif text-2xl md:text-4xl text-white/90 leading-tight mb-8 relative z-10">
+               "We wanted to build an ecosystem where women don't just share inspirational quotes—they share balance sheets, P&Ls, and meaningful business referrals."
+             </p>
+             <div className="flex items-center justify-center gap-4">
+               <div className="w-12 h-12 bg-white/10 rounded-full" />
+               <div className="text-left">
+                 <p className="font-medium text-gold font-serif">Swati & Ronak</p>
+                 <p className="text-xs text-white/50 uppercase tracking-widest">Founders</p>
+               </div>
+             </div>
+          </div>
+        </Reveal>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,104 @@
+import { useState } from 'react';
+import { Reveal, StaggerReveal } from '../components/shared/RevealOnScroll';
+import { ZONES, CATEGORIES } from '../lib/constants';
+
+// Generate some mock members
+const MOCK_MEMBERS = Array.from({ length: 12 }).map((_, i) => ({
+  id: i,
+  name: `Founder ${i + 1}`,
+  business: `Business Name ${i + 1}`,
+  category: CATEGORIES[i % CATEGORIES.length],
+  zone: ZONES[i % ZONES.length].name,
+  verified: true
+}));
+
+export default function Members() {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterZone, setFilterZone] = useState('');
+  const [filterCategory, setFilterCategory] = useState('');
+
+  const filteredMembers = MOCK_MEMBERS.filter(m => {
+    const matchesSearch = m.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                          m.business.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesZone = filterZone ? m.zone === filterZone : true;
+    const matchesCat = filterCategory ? m.category === filterCategory : true;
+    return matchesSearch && matchesZone && matchesCat;
+  });
+
+  return (
+    <div className="pt-32 pb-24 bg-bg min-h-screen">
+      <div className="max-w-7xl mx-auto px-6">
+        <Reveal className="mb-16">
+          <h1 className="font-serif text-5xl md:text-6xl text-primary tracking-tight mb-6">Directory</h1>
+          <p className="text-lg text-muted max-w-2xl">
+            Meet the founding core of the Women Founders Circle across Bangalore.
+          </p>
+        </Reveal>
+
+        {/* Filters */}
+        <Reveal className="mb-12 space-y-4">
+          <input 
+            type="text" 
+            placeholder="Search by name or business..." 
+            className="w-full md:w-96 px-5 py-3 rounded-xl border border-border focus:border-gold outline-none transition-colors"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <div className="flex flex-wrap gap-3">
+            <select 
+              className="px-4 py-2 rounded-full border border-border bg-white text-sm outline-none appearance-none cursor-pointer hover:border-gold transition-colors"
+              value={filterZone}
+              onChange={(e) => setFilterZone(e.target.value)}
+            >
+              <option value="">All Zones</option>
+              {ZONES.map(z => <option key={z.id} value={z.name}>{z.name}</option>)}
+            </select>
+            <select 
+              className="px-4 py-2 rounded-full border border-border bg-white text-sm outline-none appearance-none cursor-pointer hover:border-gold transition-colors"
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+            >
+              <option value="">All Categories</option>
+              {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
+        </Reveal>
+
+        {/* Directory Grid */}
+        <StaggerReveal className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {filteredMembers.map((member) => (
+            <div key={member.id} className="bg-white rounded-2xl border border-border overflow-hidden hover:border-gold transition-colors hover:scale-[1.02] transform duration-300">
+              <div className="aspect-square bg-trust relative p-4">
+                 <div className="absolute top-4 right-4 bg-white/80 backdrop-blur-sm text-gold px-2 py-1 rounded text-[10px] font-bold uppercase tracking-widest shadow-sm flex items-center gap-1">
+                   ✓ Verified
+                 </div>
+                 {/* Photo Placeholder */}
+              </div>
+              <div className="p-6">
+                <h3 className="font-serif text-xl text-primary mb-1">{member.name}</h3>
+                <p className="text-charcoal font-medium text-sm mb-3">{member.business}</p>
+                
+                <div className="space-y-1">
+                  <p className="text-xs text-muted flex justify-between">
+                    <span>Category:</span>
+                    <span className="text-charcoal font-medium">{member.category}</span>
+                  </p>
+                  <p className="text-xs text-muted flex justify-between">
+                    <span>Zone:</span>
+                    <span className="text-charcoal font-medium">{member.zone}</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </StaggerReveal>
+
+        {filteredMembers.length === 0 && (
+          <div className="text-center py-20 bg-white rounded-3xl border border-border">
+            <p className="text-muted">No members found matching your search.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

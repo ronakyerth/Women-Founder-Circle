@@ -1,0 +1,307 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { CATEGORIES, ZONES } from '../lib/constants';
+
+type Member = {
+  id: number;
+  business_name: string;
+  founder_name: string;
+  email: string;
+  whatsapp: string;
+  category: string;
+  zone: string;
+  payment_status: string;
+  // ... other fields as needed
+};
+
+export default function Admin() {
+  const [token, setToken] = useState(localStorage.getItem('admin_token') || '');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  
+  const [members, setMembers] = useState<Member[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [editingMember, setEditingMember] = useState<Partial<Member> | null>(null);
+  const [isAdding, setIsAdding] = useState(false);
+
+  useEffect(() => {
+    if (token) {
+      fetchMembers();
+    }
+  }, [token]);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setToken(data.token);
+        localStorage.setItem('admin_token', data.token);
+      } else {
+        setError(data.error);
+      }
+    } catch (err: any) {
+      setError(err.message);
+    }
+  };
+
+  const handleLogout = () => {
+    setToken('');
+    localStorage.removeItem('admin_token');
+    setMembers([]);
+  };
+
+  const fetchMembers = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/admin/members', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        setMembers(await res.json());
+      } else {
+        handleLogout(); // Token might be invalid
+      }
+    } catch (err: any) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSaveMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingMember) return;
+    try {
+      const url = isAdding ? '/api/admin/members' : `/api/admin/members/${editingMember.id}`;
+      const method = isAdding ? 'POST' : 'PUT';
+      
+      const res = await fetch(url, {
+        method,
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(editingMember)
+      });
+      
+      if (res.ok) {
+        setEditingMember(null);
+        setIsAdding(false);
+        fetchMembers();
+      } else {
+        alert('Failed to save member.');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Error saving member.');
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    if (!confirm('Are you sure you want to delete this member?')) return;
+    try {
+      const res = await fetch(`/api/admin/members/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        fetchMembers();
+      } else {
+        alert('Failed to delete.');
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const downloadCSV = () => {
+    if (members.length === 0) return;
+    
+    // Get all unique keys from all members to act as headers
+    const headersList = Array.from(new Set(members.flatMap(m => Object.keys(m))));
+    
+    const csvContent = [
+      headersList.join(','),
+      ...members.map(m => headersList.map(h => {
+        let val = (m as any)[h] || '';
+        // Escape quotes and wrap in quotes if there's a comma
+        if (typeof val === 'string') {
+           val = val.replace(/"/g, '""');
+           if (val.includes(',') || val.includes('\n') || val.includes('"')) {
+             return `"${val}"`;
+           }
+        }
+        return val;
+      }).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'members_export.csv');
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  if (!token) {
+    return (
+      <div className="min-h-screen pt-32 pb-24 flex items-center justify-center bg-bg">
+        <form onSubmit={handleLogin} className="bg-white p-8 rounded-2xl shadow-sm border border-border w-full max-w-md">
+          <h1 className="font-serif text-3xl mb-6 text-primary text-center">Admin Login</h1>
+          {error && <div className="bg-coral/10 text-coral p-3 rounded mb-4 text-sm">{error}</div>}
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium mb-1">Email</label>
+              <input 
+                type="email" 
+                value={email} 
+                onChange={e => setEmail(e.target.value)} 
+                className="w-full px-4 py-2 border rounded-lg border-border focus:border-gold outline-none" required 
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Password</label>
+              <input 
+                type="password" 
+                value={password} 
+                onChange={e => setPassword(e.target.value)} 
+                className="w-full px-4 py-2 border rounded-lg border-border focus:border-gold outline-none" required 
+              />
+            </div>
+            <button type="submit" className="w-full py-3 bg-gold text-primary rounded-xl font-bold font-serif hover:bg-[#E6B762] transition-colors">Login</button>
+          </div>
+        </form>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen pt-32 pb-24 bg-bg px-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex justify-between items-end mb-8">
+          <div>
+            <h1 className="font-serif text-4xl text-primary">Admin Dashboard</h1>
+            <p className="text-muted">Manage members and applications.</p>
+          </div>
+          <div className="space-x-4">
+            <button onClick={downloadCSV} className="px-4 py-2 bg-white border border-border rounded-lg text-sm hover:border-gold transition-colors">Download CSV</button>
+            <button onClick={() => { setIsAdding(true); setEditingMember({}); }} className="px-4 py-2 bg-gold text-primary rounded-lg text-sm font-bold hover:bg-[#E6B762] transition-colors">Add Member</button>
+            <button onClick={handleLogout} className="text-sm border-b border-muted text-muted hover:text-charcoal transition-colors">Logout</button>
+          </div>
+        </div>
+
+        {editingMember ? (
+          <div className="bg-white p-6 rounded-2xl border border-border mb-8">
+            <h2 className="font-serif text-2xl mb-6">{isAdding ? 'Add Member' : 'Edit Member'}</h2>
+            <form onSubmit={handleSaveMember} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs text-muted mb-1">Founder Name *</label>
+                <input required type="text" value={editingMember.founder_name || ''} onChange={e => setEditingMember({...editingMember, founder_name: e.target.value})} className="w-full border p-2 rounded" />
+              </div>
+              <div>
+                <label className="block text-xs text-muted mb-1">Business Name *</label>
+                <input required type="text" value={editingMember.business_name || ''} onChange={e => setEditingMember({...editingMember, business_name: e.target.value})} className="w-full border p-2 rounded" />
+              </div>
+              <div>
+                <label className="block text-xs text-muted mb-1">Email</label>
+                <input type="email" value={editingMember.email || ''} onChange={e => setEditingMember({...editingMember, email: e.target.value})} className="w-full border p-2 rounded" />
+              </div>
+              <div>
+                <label className="block text-xs text-muted mb-1">WhatsApp</label>
+                <input type="text" value={editingMember.whatsapp || ''} onChange={e => setEditingMember({...editingMember, whatsapp: e.target.value})} className="w-full border p-2 rounded" />
+              </div>
+              <div>
+                <label className="block text-xs text-muted mb-1">Zone</label>
+                <select value={editingMember.zone || ''} onChange={e => setEditingMember({...editingMember, zone: e.target.value})} className="w-full border p-2 rounded">
+                  <option value="">Select Zone</option>
+                  {ZONES.map(z => <option key={z.id} value={z.name}>{z.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs text-muted mb-1">Category</label>
+                <select value={editingMember.category || ''} onChange={e => setEditingMember({...editingMember, category: e.target.value})} className="w-full border p-2 rounded">
+                  <option value="">Select Category</option>
+                  {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs text-muted mb-1">Payment Status</label>
+                <select value={editingMember.payment_status || 'pending'} onChange={e => setEditingMember({...editingMember, payment_status: e.target.value})} className="w-full border p-2 rounded">
+                  <option value="pending">Pending</option>
+                  <option value="paid">Paid</option>
+                  <option value="failed">Failed</option>
+                </select>
+              </div>
+              
+              <div className="md:col-span-2 flex justify-end gap-3 mt-4">
+                <button type="button" onClick={() => { setEditingMember(null); setIsAdding(false); }} className="px-4 py-2 border rounded">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-primary text-white rounded">Save</button>
+              </div>
+            </form>
+          </div>
+        ) : null}
+
+        <div className="bg-white rounded-2xl border border-border overflow-x-auto">
+          {loading ? (
+            <div className="p-8 text-center text-muted">Loading...</div>
+          ) : (
+            <table className="w-full text-left text-sm">
+              <thead className="bg-trust text-charcoal border-b border-border">
+                <tr>
+                  <th className="p-4 font-bold">Name</th>
+                  <th className="p-4 font-bold">Business</th>
+                  <th className="p-4 font-bold">Contact</th>
+                  <th className="p-4 font-bold">Zone & Category</th>
+                  <th className="p-4 font-bold">Status</th>
+                  <th className="p-4 font-bold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {members.map(member => (
+                  <tr key={member.id} className="border-b border-border/50 hover:bg-trust/10">
+                    <td className="p-4 font-medium">{member.founder_name}</td>
+                    <td className="p-4">{member.business_name}</td>
+                    <td className="p-4">
+                      <div className="text-xs break-all">{member.email}</div>
+                      <div className="text-xs text-muted">{member.whatsapp}</div>
+                    </td>
+                    <td className="p-4">
+                      <div className="text-xs truncate max-w-[200px]">{member.zone}</div>
+                      <div className="text-[10px] text-muted truncate max-w-[200px]">{member.category}</div>
+                    </td>
+                    <td className="p-4">
+                      {member.payment_status === 'paid' ? 
+                        <span className="text-xs bg-[#E6B762]/20 text-primary px-2 py-1 rounded font-medium">Paid</span> :
+                        <span className="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded">Pending</span>
+                      }
+                    </td>
+                    <td className="p-4 text-right space-x-3">
+                      <button onClick={() => { setIsAdding(false); setEditingMember(member); }} className="text-blue-600 hover:underline">Edit</button>
+                      <button onClick={() => handleDelete(member.id)} className="text-red-500 hover:underline">Delete</button>
+                    </td>
+                  </tr>
+                ))}
+                {members.length === 0 && (
+                  <tr>
+                    <td colSpan={6} className="p-8 text-center text-muted">No members found.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

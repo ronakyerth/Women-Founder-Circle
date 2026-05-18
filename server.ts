@@ -195,6 +195,107 @@ app.get("/api/zones/stats", async (req, res) => {
   }
 });
 
+// Admin Auth Middleware (simple token based for example)
+const ADMIN_TOKEN = "admin_wfc_token_123";
+
+app.post("/api/admin/login", (req, res) => {
+  const { email, password } = req.body;
+  if (email === "ronak.desai8@gmail.com" && password === "WFC123#") {
+    res.json({ success: true, token: ADMIN_TOKEN });
+  } else {
+    res.status(401).json({ success: false, error: "Invalid credentials" });
+  }
+});
+
+app.get("/api/admin/members", async (req, res) => {
+  try {
+    if (req.headers.authorization !== `Bearer ${ADMIN_TOKEN}`) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    if (!pool) return res.json([]);
+    const result = await pool.query(`SELECT * FROM applications ORDER BY created_at DESC`);
+    res.json(result.rows);
+  } catch (error: any) {
+    console.error("Fetch Admin Members Error:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post("/api/admin/members", async (req, res) => {
+  try {
+    if (req.headers.authorization !== `Bearer ${ADMIN_TOKEN}`) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    if (!pool) return res.status(500).json({ error: "DB not connected" });
+    
+    const data = req.body;
+    await pool.query(
+      `INSERT INTO applications (
+        business_name, founder_name, whatsapp, email, address, social_link, website,
+        zone, area, pincode, category, description, nature, has_gst, gst_number,
+        ticket_size, unique_pitch, want_to_lead, lead_reason, goals, can_dedicate_time,
+        payment_status
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)`,
+      [
+        data.business_name || '', data.founder_name || '', data.whatsapp || '', data.email || '', data.address || '',
+        data.social_link || '', data.website || '', data.zone || '', data.area || '', data.pincode || '',
+        data.category || '', data.description || '', data.nature || '', data.has_gst || 'no', data.gst_number || '',
+        data.ticket_size || '', data.unique_pitch || '', data.want_to_lead || 'no', data.lead_reason || '', data.goals || '',
+        data.can_dedicate_time || '', data.payment_status || 'paid'
+      ]
+    );
+    res.json({ success: true });
+  } catch (error: any) {
+    console.error("Create Member Error:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.put("/api/admin/members/:id", async (req, res) => {
+  try {
+    if (req.headers.authorization !== `Bearer ${ADMIN_TOKEN}`) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    if (!pool) return res.status(500).json({ error: "DB not connected" });
+    
+    const data = req.body;
+    const { id } = req.params;
+    
+    await pool.query(
+      `UPDATE applications SET 
+        business_name = $1, founder_name = $2, whatsapp = $3, email = $4, address = $5,
+        social_link = $6, website = $7, zone = $8, area = $9, pincode = $10, category = $11,
+        description = $12, nature = $13, payment_status = $14
+       WHERE id = $15`,
+      [
+        data.business_name || '', data.founder_name || '', data.whatsapp || '', data.email || '', data.address || '',
+        data.social_link || '', data.website || '', data.zone || '', data.area || '', data.pincode || '',
+        data.category || '', data.description || '', data.nature || '', data.payment_status || 'paid', id
+      ]
+    );
+    res.json({ success: true });
+  } catch (error: any) {
+    console.error("Update Member Error:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.delete("/api/admin/members/:id", async (req, res) => {
+  try {
+    if (req.headers.authorization !== `Bearer ${ADMIN_TOKEN}`) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    if (!pool) return res.status(500).json({ error: "DB not connected" });
+    
+    const { id } = req.params;
+    await pool.query(`DELETE FROM applications WHERE id = $1`, [id]);
+    res.json({ success: true });
+  } catch (error: any) {
+    console.error("Delete Member Error:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 async function startServer() {
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({

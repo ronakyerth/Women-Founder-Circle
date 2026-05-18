@@ -10,6 +10,7 @@ import ZoneDetail from './pages/ZoneDetail';
 import Membership from './pages/Membership';
 import Members from './pages/Members';
 import Programs from './pages/Programs';
+import Admin from './pages/Admin';
 
 const Placeholder = ({ title }: { title: string }) => (
   <div className="pt-32 pb-20 min-h-[70vh] flex flex-col items-center justify-center text-center">
@@ -38,7 +39,7 @@ function App() {
             <Route path="/events" element={<Placeholder title="Events" />} />
             <Route path="/blog" element={<Placeholder title="Blog" />} />
             <Route path="/contact" element={<Placeholder title="Contact" />} />
-            <Route path="/admin" element={<Placeholder title="Admin Dashboard" />} />
+            <Route path="/admin" element={<Admin />} />
             <Route path="/terms" element={<Placeholder title="Terms of Service" />} />
             <Route path="/privacy" element={<Placeholder title="Privacy Policy" />} />
             <Route path="/refund-policy" element={<Placeholder title="Refund Policy" />} />

@@ -1,8 +1,26 @@
+import { useState, useEffect } from 'react';
 import { Reveal, StaggerReveal } from '../components/shared/RevealOnScroll';
 import { ZONES } from '../lib/constants';
 import { Link } from 'react-router-dom';
 
 export default function Zones() {
+  const [stats, setStats] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    fetch('/api/zones/stats')
+      .then(res => res.json())
+      .then((data: { zone: string, count: string }[]) => {
+        if (data && Array.isArray(data)) {
+          const newStats: Record<string, number> = {};
+          data.forEach(item => {
+            newStats[item.zone] = parseInt(item.count, 10);
+          });
+          setStats(newStats);
+        }
+      })
+      .catch(console.error);
+  }, []);
+
   return (
     <div className="pt-32 pb-24 bg-bg min-h-screen">
       <div className="max-w-7xl mx-auto px-6">
@@ -34,10 +52,10 @@ export default function Zones() {
                 <div>
                   <div className="flex justify-between text-sm mb-2">
                     <span className="font-medium text-charcoal">Category Seats</span>
-                    <span className="text-gold font-bold">12/30 Filled</span>
+                    <span className="text-gold font-bold">{stats[zone.name] || 0}/30 Filled</span>
                   </div>
                   <div className="w-full bg-trust h-2 rounded-full overflow-hidden mb-6">
-                    <div className="bg-gold h-full w-[40%]" />
+                    <div className="bg-gold h-full" style={{ width: `${Math.min(((stats[zone.name] || 0) / 30) * 100, 100)}%` }} />
                   </div>
                   <span className="text-xs font-medium uppercase tracking-widest text-primary flex items-center gap-1 group-hover:gap-2 transition-all">
                     View Zone Details <span className="text-gold">→</span>

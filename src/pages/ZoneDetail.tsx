@@ -1,20 +1,42 @@
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { Reveal, StaggerReveal } from '../components/shared/RevealOnScroll';
 import { ZONES, CATEGORIES } from '../lib/constants';
 import MagneticButton from '../components/shared/MagneticButton';
 
+type MemberInZone = { id: number, category: string, founder_name?: string, business_name?: string };
+
 export default function ZoneDetail() {
   const { slug } = useParams();
   const zone = ZONES.find(z => z.slug === slug);
+  const [members, setMembers] = useState<MemberInZone[]>([]);
+  const [takenCategories, setTakenCategories] = useState<string[]>([]);
+  const [seatsFilled, setSeatsFilled] = useState(0);
+
+  useEffect(() => {
+    if (zone) {
+      // Use the generic /api/members endpoint to filter locally, since the specific endpoint may not return names
+      fetch(`/api/members`)
+        .then(res => res.json())
+        .then((data: any[]) => {
+          if (data && Array.isArray(data)) {
+            const zoneMembers = data.filter(m => m.zone === zone.name);
+            setMembers(zoneMembers);
+            setTakenCategories(zoneMembers.map(m => m.category));
+            setSeatsFilled(zoneMembers.length);
+          }
+        })
+        .catch(console.error);
+    }
+  }, [zone]);
 
   if (!zone) {
     return <div className="min-h-screen pt-32 text-center">Zone not found</div>;
   }
 
-  // Mock data for categories
-  const takenCategories = CATEGORIES.slice(0, 3);
-  const openCategories = CATEGORIES.slice(3, 10);
+  // Get available categories based on taken ones
+  const openCategories = CATEGORIES.filter(c => !takenCategories.includes(c));
 
   return (
     <div className="pt-32 pb-24 bg-bg min-h-screen">
@@ -37,7 +59,7 @@ export default function ZoneDetail() {
               <div className="flex items-center gap-6">
                 <div>
                   <div className="text-sm font-medium text-charcoal mb-1">Current Active Seats</div>
-                  <div className="text-3xl font-serif text-gold">12<span className="text-lg text-muted">/30</span></div>
+                  <div className="text-3xl font-serif text-gold">{seatsFilled}<span className="text-lg text-muted">/30</span></div>
                 </div>
                 <div className="w-px h-12 bg-border" />
                 <div>
@@ -58,7 +80,7 @@ export default function ZoneDetail() {
                     {openCategories.map(cat => (
                       <Link to={`/apply?zone=${zone.id}&category=${encodeURIComponent(cat)}`} key={cat}>
                         <span className="inline-block px-4 py-2 rounded-full border border-gold/40 bg-gold/5 text-sm font-medium text-primary hover:bg-gold hover:text-white transition-colors cursor-pointer">
-                          {cat} +
+                           {cat} +
                         </span>
                       </Link>
                     ))}
@@ -68,16 +90,37 @@ export default function ZoneDetail() {
                 <div>
                   <h3 className="text-sm font-bold uppercase tracking-widest text-muted mb-4">Filled Categories (Waitlist Only)</h3>
                   <div className="flex flex-wrap gap-2">
-                    {takenCategories.map(cat => (
-                      <span key={cat} className="inline-block px-4 py-2 rounded-full bg-trust text-sm font-medium text-muted cursor-not-allowed border border-transparent">
-                        {cat} (Taken)
-                      </span>
-                    ))}
+                    {takenCategories.map(cat => {
+                      const member = members.find(m => m.category === cat);
+                      return (
+                        <span key={cat} className="inline-block px-4 py-2 rounded-full bg-trust text-sm font-medium text-muted cursor-not-allowed border border-transparent" title={member?.founder_name || ''}>
+                          {cat} (Taken)
+                        </span>
+                      );
+                    })}
                   </div>
                 </div>
 
               </div>
             </Reveal>
+
+            {/* Members in this Zone */}
+            {members.length > 0 && (
+              <Reveal>
+                <h2 className="font-serif text-3xl text-primary mb-6">Registered Founders in {zone.name}</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {members.map(member => (
+                    <div key={member.id} className="bg-white rounded-[20px] p-6 border border-border shadow-sm flex flex-col justify-between">
+                      <div className="mb-4">
+                        <div className="text-[10px] text-gold uppercase tracking-widest font-bold mb-2">{member.category}</div>
+                        <h4 className="font-serif text-xl text-primary">{member.founder_name}</h4>
+                        <p className="text-sm text-muted">{member.business_name}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </Reveal>
+            )}
 
             {/* Gallery placeholder */}
             <Reveal>
@@ -98,7 +141,7 @@ export default function ZoneDetail() {
                <Reveal className="bg-primary text-white rounded-[24px] p-8 shadow-xl border border-gold/30">
                  <h3 className="font-serif text-2xl text-gold mb-4">Claim Your Seat</h3>
                  <p className="text-sm text-white/80 mb-8 leading-relaxed">
-                   Only 18 seats remain in {zone.name}. Once your category is filled, you will be placed on a 12-month waitlist.
+                   Only {30 - seatsFilled} seats remain in {zone.name}. Once your category is filled, you will be placed on a 12-month waitlist.
                  </p>
                  <Link to="/apply" className="block w-full">
                    <MagneticButton className="w-full bg-gold text-primary hover:bg-white hover:text-primary">Apply Now →</MagneticButton>

@@ -1,11 +1,12 @@
 import { motion } from 'motion/react';
-import { ReactNode } from 'react';
+import React, { ReactNode } from 'react';
 
 interface RevealProps {
   children: ReactNode;
   delay?: number;
   className?: string;
   y?: number;
+  key?: React.Key;
 }
 
 export function Reveal({ children, delay = 0, className = "", y = 20 }: RevealProps) {

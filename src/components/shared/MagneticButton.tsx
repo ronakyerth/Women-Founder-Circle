@@ -1,8 +1,9 @@
-import { motion, useMotionValue, useSpring } from 'motion/react';
+import { motion, useMotionValue, useSpring, HTMLMotionProps } from 'motion/react';
 import React, { useRef } from 'react';
 import { cn } from '../../lib/utils';
 
-interface MagneticButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+// We omit 'type' to redefine it cleanly, though extending HTMLMotionProps<"button"> is the way
+interface MagneticButtonProps extends HTMLMotionProps<"button"> {
   children: React.ReactNode;
   variant?: 'primary' | 'outline' | 'ghost';
   className?: string;

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useForm } from 'react-form';
 import { motion, AnimatePresence } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { Check, ChevronRight } from 'lucide-react';
@@ -80,11 +79,96 @@ export default function Apply() {
 
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true);
-    // Mock Razorpay / API call
-    setTimeout(() => {
+    try {
+      // Create order via our backend
+      const response = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      
+      const result = await response.json();
+      
+      if (!result.success) {
+        throw new Error(result.error || 'Failed to register application');
+      }
+
+      if (result.order && result.razorpayKeyId) {
+        // Load razorpay script
+        const loadScript = () => new Promise((resolve) => {
+          const script = document.createElement('script');
+          script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+          script.onload = () => resolve(true);
+          script.onerror = () => resolve(false);
+          document.body.appendChild(script);
+        });
+
+        const res = await loadScript();
+        if (!res) {
+          throw new Error('Razorpay SDK failed to load');
+        }
+
+        const options = {
+          key: result.razorpayKeyId,
+          amount: result.order.amount,
+          currency: result.order.currency,
+          name: 'Women Founders Circle',
+          description: 'Annual Membership fee',
+          order_id: result.order.id,
+          handler: async function (response: any) {
+            // Verify payment
+            const verifyRes = await fetch('/api/verify-payment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                applicationId: result.applicationId
+              }),
+            });
+            const verifyResult = await verifyRes.json();
+            if (verifyResult.success) {
+              navigate('/apply/success');
+            } else {
+              alert('Payment verification failed. Please contact support.');
+              setIsSubmitting(false);
+            }
+          },
+          prefill: {
+            name: data.founderName,
+            email: data.email,
+            contact: data.whatsapp,
+          },
+          theme: {
+            color: '#3D1E5C',
+          },
+          modal: {
+            ondismiss: function() {
+              setIsSubmitting(false);
+            }
+          }
+        };
+
+        const rzp1 = new (window as any).Razorpay(options);
+        rzp1.on('payment.failed', function (response: any) {
+          alert('Payment failed: ' + response.error.description);
+          setIsSubmitting(false);
+        });
+        rzp1.open();
+      } else {
+        // Fallback or missing razorpay configs (local dev tests)
+        console.warn('Razorpay keys not configured. Simulating success.');
+        setTimeout(() => {
+          setIsSubmitting(false);
+          navigate('/apply/success');
+        }, 1500);
+      }
+    } catch (e: any) {
+      console.error(e);
+      alert('Error processing application: ' + e.message);
       setIsSubmitting(false);
-      navigate('/apply/success');
-    }, 1500);
+    }
   };
 
   const currentZone = watch('zone');
@@ -218,7 +302,7 @@ export default function Apply() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           {ZONES.map(z => (
                             <label key={z.id} className="relative block">
-                              <input type="radio" value={z.id} {...register('zone')} className="peer sr-only" />
+                              <input type="radio" value={z.name} {...register('zone')} className="peer sr-only" />
                               <div className="px-4 py-4 rounded-xl border border-border bg-trust/30 cursor-pointer peer-checked:border-gold peer-checked:bg-gold/5 peer-checked:shadow-sm transition-all text-center h-full">
                                 <div className="font-serif text-primary mb-1">{z.name}</div>
                                 <div className="text-[10px] text-muted">{z.areas.substring(0, 40)}{z.areas.length > 40 ? '...' : ''}</div>
@@ -448,7 +532,7 @@ export default function Apply() {
                             <button type="button" onClick={() => setStep(2)} className="text-gold text-xs underline">Edit</button>
                           </div>
                           <div className="text-muted">
-                            <p className="font-bold text-charcoal">{ZONES.find(z => z.id === watch('zone'))?.name || 'Area'}</p>
+                            <p className="font-bold text-charcoal">{ZONES.find(z => z.name === watch('zone'))?.name || 'Area'}</p>
                             <p>{watch('area')} - {watch('pincode')}</p>
                             <p className="mt-1 text-gold">{watch('category')}</p>
                           </div>

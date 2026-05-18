@@ -1,10 +1,20 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform, AnimatePresence } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import MagneticButton from '../components/shared/MagneticButton';
 import { Reveal, StaggerReveal } from '../components/shared/RevealOnScroll';
 import { ZONES } from '../lib/constants';
+
+type ApiMember = {
+  id: number;
+  business_name: string;
+  founder_name: string;
+  category: string;
+  zone: string;
+  website?: string;
+  social_link?: string;
+};
 
 const TIMELINE = [
   { month: "Jun '26", theme: "Foundations", details: "Pricing workshop" },
@@ -33,6 +43,18 @@ export default function Home() {
   const parallaxY1 = useTransform(scrollY, [0, 1000], [0, -100]);
   const parallaxY2 = useTransform(scrollY, [0, 1000], [0, -50]);
   const [openFAQ, setOpenFAQ] = useState<number | null>(null);
+  const [members, setMembers] = useState<ApiMember[]>([]);
+
+  useEffect(() => {
+    fetch('/api/members')
+      .then(res => res.json())
+      .then((data: ApiMember[]) => {
+        if (data && data.length > 0) {
+          setMembers(data);
+        }
+      })
+      .catch(console.error);
+  }, []);
 
   return (
     <div className="overflow-hidden">
@@ -640,18 +662,34 @@ export default function Home() {
           </Reveal>
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
-              <Reveal key={item} delay={item * 0.05}>
-                <div className="aspect-square bg-trust rounded-2xl p-6 flex flex-col justify-end text-left relative overflow-hidden group">
-                  <div className="absolute inset-0 bg-primary/5 group-hover:bg-primary/10 transition-colors" />
-                  <div className="absolute top-4 right-4 w-6 h-6 bg-gold rounded-full flex items-center justify-center text-[10px]">✓</div>
-                  <div className="relative z-10">
-                    <h4 className="font-serif text-lg text-primary">Founder {item}</h4>
-                    <p className="text-xs text-muted">Category Placeholder</p>
+            {members.length > 0 ? (
+              members.slice(0, 8).map((member, i) => (
+                <Reveal key={member.id} delay={i * 0.05}>
+                  <div className="aspect-square bg-trust rounded-2xl p-6 flex flex-col justify-end text-left relative overflow-hidden group">
+                    <div className="absolute inset-0 bg-primary/5 group-hover:bg-primary/10 transition-colors" />
+                    <div className="absolute top-4 right-4 w-6 h-6 bg-gold rounded-full flex items-center justify-center text-[10px]">✓</div>
+                    <div className="relative z-10">
+                      <h4 className="font-serif text-lg text-primary">{member.founder_name}</h4>
+                      <p className="text-xs text-muted mb-1">{member.business_name}</p>
+                      <p className="text-[10px] text-charcoal/70 uppercase tracking-widest">{member.category}</p>
+                    </div>
                   </div>
-                </div>
-              </Reveal>
-            ))}
+                </Reveal>
+              ))
+            ) : (
+              [1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
+                <Reveal key={item} delay={item * 0.05}>
+                  <div className="aspect-square bg-trust rounded-2xl p-6 flex flex-col justify-end text-left relative overflow-hidden group">
+                    <div className="absolute inset-0 bg-primary/5 group-hover:bg-primary/10 transition-colors" />
+                    <div className="absolute top-4 right-4 w-6 h-6 bg-gold rounded-full flex items-center justify-center text-[10px]">✓</div>
+                    <div className="relative z-10">
+                      <h4 className="font-serif text-lg text-primary">Founder {item}</h4>
+                      <p className="text-xs text-muted">Category Placeholder</p>
+                    </div>
+                  </div>
+                </Reveal>
+              ))
+            )}
           </div>
           <div className="mt-12">
             <Link to="/members">

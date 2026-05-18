@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Reveal, StaggerReveal } from '../components/shared/RevealOnScroll';
 import { ZONES, CATEGORIES } from '../lib/constants';
 
@@ -12,12 +12,41 @@ const MOCK_MEMBERS = Array.from({ length: 12 }).map((_, i) => ({
   verified: true
 }));
 
+type ApiMember = {
+  id: number;
+  business_name: string;
+  founder_name: string;
+  category: string;
+  zone: string;
+  website?: string;
+  social_link?: string;
+};
+
 export default function Members() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterZone, setFilterZone] = useState('');
   const [filterCategory, setFilterCategory] = useState('');
+  const [members, setMembers] = useState(MOCK_MEMBERS);
 
-  const filteredMembers = MOCK_MEMBERS.filter(m => {
+  useEffect(() => {
+    fetch('/api/members')
+      .then(res => res.json())
+      .then((data: ApiMember[]) => {
+        if (data && data.length > 0) {
+          setMembers(data.map(m => ({
+            id: m.id,
+            name: m.founder_name,
+            business: m.business_name,
+            category: m.category,
+            zone: m.zone,
+            verified: true
+          })));
+        }
+      })
+      .catch(console.error);
+  }, []);
+
+  const filteredMembers = members.filter(m => {
     const matchesSearch = m.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
                           m.business.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesZone = filterZone ? m.zone === filterZone : true;

@@ -556,7 +556,7 @@ export default function Apply() {
                           
                           <div className="flex justify-between items-end mb-8">
                             <span className="text-sm font-bold">Total Pay</span>
-                            <span className="font-serif text-3xl tracking-tight leading-none">₹3,999</span>
+                            <span className="font-serif text-3xl tracking-tight leading-none">₹1 (Testing)</span>
                           </div>
 
                           <label className="flex items-start gap-3 cursor-pointer mb-6 group">
@@ -568,7 +568,7 @@ export default function Apply() {
                           {errors.termsAccepted && <p className="text-xs text-coral -mt-4 mb-4">{errors.termsAccepted.message}</p>}
 
                           <MagneticButton type="submit" disabled={isSubmitting} className="w-full h-14 bg-gold text-primary hover:bg-[#E6B762]">
-                            {isSubmitting ? 'Processing...' : 'Pay ₹3,999 via Razorpay →'}
+                            {isSubmitting ? 'Processing...' : 'Pay ₹1 via Razorpay →'}
                           </MagneticButton>
                           <p className="text-[10px] text-center text-white/40 mt-4">Secure payment via UPI, Cards, Net Banking</p>
                         </div>

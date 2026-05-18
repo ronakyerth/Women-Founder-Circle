@@ -74,7 +74,7 @@ app.post("/api/register", async (req, res) => {
     let order: any = null;
     if (razorpay) {
       order = await razorpay.orders.create({
-        amount: 399900, // Amount in paise (₹3,999)
+        amount: 100, // Amount in paise (₹1)
         currency: "INR",
         receipt: `receipt_${Date.now()}`
       });

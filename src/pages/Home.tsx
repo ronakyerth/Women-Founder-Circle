@@ -37,8 +37,17 @@ export default function Home() {
   return (
     <div className="overflow-hidden">
       {/* SECTION 2: Hero */}
-      <section className="relative min-h-[90vh] flex items-center pt-32 pb-20 overflow-hidden bg-plum-gradient text-white">
-        <div className="noise-bg" />
+      <section className="relative min-h-[90vh] flex items-center pt-32 pb-20 overflow-hidden text-white">
+        <div 
+          className="absolute inset-0 z-0 bg-cover bg-center md:hidden bg-[#2a0a18]"
+          style={{ backgroundImage: 'url("https://storage.googleapis.com/women-founder-circle/Home%20Hero%20Mobile%20Banner.png")' }}
+        />
+        <div 
+          className="absolute inset-0 z-0 bg-cover bg-center hidden md:block bg-[#2a0a18]"
+          style={{ backgroundImage: 'url("https://storage.googleapis.com/women-founder-circle/Home%20Hero%20Desktop.png")' }}
+        />
+        <div className="absolute inset-0 z-0 bg-gradient-to-r from-[#2A0A18]/90 via-[#2A0A18]/70 to-[#2A0A18]/10" />
+        <div className="absolute inset-0 z-0 bg-gradient-to-b from-transparent to-[#2A0A18]/60 md:hidden" />
         <div className="w-full max-w-7xl mx-auto px-6 relative z-10 grid md:grid-cols-2 gap-12 items-center">
           <div className="max-w-2xl">
             <motion.div
@@ -96,43 +105,73 @@ export default function Home() {
                   hidden: { opacity: 0, y: 20 },
                   visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
                 }}
-                className="flex flex-col sm:flex-row items-start sm:items-center gap-4"
+                className="flex flex-col sm:flex-row items-start sm:items-center gap-6 mt-4"
               >
-                 <Link to="/apply">
-                   <MagneticButton>
-                     Apply for Founding Membership <span className="font-serif italic font-light ml-1">→</span>
-                   </MagneticButton>
+                 <Link to="/apply" className="inline-flex items-center group">
+                   <div className="bg-gold text-[#2A0A18] px-8 py-4 text-lg rounded-xl font-semibold flex items-center gap-2 transition-transform hover:scale-105 border border-transparent shadow-[0_0_20px_rgba(212,175,55,0.3)] hover:shadow-[0_0_30px_rgba(212,175,55,0.5)]">
+                     Apply for Membership <span className="font-light text-xl ml-1 group-hover:translate-x-1 transition-transform">→</span>
+                   </div>
                  </Link>
-                 <p className="text-sm text-white/60">
-                   Early bird closes soon · 20 founders already in
-                 </p>
+                 <div className="flex items-center gap-4">
+                   <div className="flex -space-x-4">
+                     <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&q=80" alt="Founder 1" referrerPolicy="no-referrer" className="w-12 h-12 rounded-full border-2 border-white object-cover grayscale hover:grayscale-0 transition-all z-40 relative shadow-md" />
+                     <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&q=80" alt="Founder 2" referrerPolicy="no-referrer" className="w-12 h-12 rounded-full border-2 border-white object-cover grayscale hover:grayscale-0 transition-all z-30 relative shadow-md" />
+                     <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=100&q=80" alt="Founder 3" referrerPolicy="no-referrer" className="w-12 h-12 rounded-full border-2 border-white object-cover grayscale hover:grayscale-0 transition-all z-20 relative shadow-md" />
+                     <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80" alt="Founder 4" referrerPolicy="no-referrer" className="w-12 h-12 rounded-full border-2 border-white object-cover grayscale hover:grayscale-0 transition-all z-10 relative shadow-md" />
+                   </div>
+                   <div className="flex flex-col">
+                     <span className="font-bold text-white text-base">250+ founders</span>
+                     <span className="text-white/70 text-sm">already in</span>
+                   </div>
+                 </div>
               </motion.div>
             </motion.div>
           </div>
 
-          <div className="relative h-full hidden md:flex items-center justify-center">
+          <div className="relative h-full flex items-center justify-center md:translate-x-4 mt-12 md:mt-0">
+             <div className="absolute z-0 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-gold/5 rounded-full blur-[100px]" />
+             
              <motion.div 
-               animate={{ y: [0, -15, 0] }} 
-               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-               className="relative z-10 w-72 aspect-[3/4] bg-white rounded-[24px] p-6 shadow-2xl rotate-2"
+               initial={{ opacity: 0, scale: 0.95 }}
+               animate={{ opacity: 1, scale: 1 }}
+               transition={{ duration: 0.8, delay: 0.3 }}
+               className="relative z-10 w-full max-w-md bg-white/10 backdrop-blur-xl rounded-[32px] p-8 shadow-2xl border border-white/20"
              >
-               <div className="h-full border-2 border-border/40 rounded-xl flex items-center justify-center flex-col gap-4 text-center p-6 bg-bg">
-                 <div className="w-16 h-16 rounded-full bg-gold/20 flex items-center justify-center text-2xl">✨</div>
-                 <h3 className="font-serif text-xl tracking-tight text-primary">Founding Member</h3>
-                 <div className="h-px w-12 bg-border"></div>
-                 <p className="text-xs text-muted uppercase tracking-wider">Seat Assigned</p>
+               <h3 className="font-serif text-[32px] text-white mb-10 leading-[1.1] tracking-tight">What you've rarely been given in one place</h3>
+               
+               <div className="space-y-8 relative before:absolute before:inset-y-3 before:left-[23px] before:w-px before:bg-gradient-to-b before:from-white/60 before:via-white/30 before:to-transparent">
+                 
+                 <div className="flex gap-5 relative">
+                   <div className="w-[48px] h-[48px] rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/30 z-10 text-xl shadow-sm">📍</div>
+                   <div className="pt-1">
+                     <h4 className="text-white font-serif text-xl leading-none mb-2">Hyperlocal Proximity</h4>
+                     <p className="text-sm text-white/80 font-medium">A neighborhood you can actually walk to</p>
+                   </div>
+                 </div>
+                 
+                 <div className="flex gap-5 relative">
+                   <div className="w-[48px] h-[48px] rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/30 z-10 text-xl shadow-sm">🤝</div>
+                   <div className="pt-1">
+                     <h4 className="text-white font-serif text-xl leading-none mb-2">Structured Economics</h4>
+                     <p className="text-sm text-white/80 font-medium">Tracked, mandatory referrals</p>
+                   </div>
+                 </div>
+
+                 <div className="flex gap-5 relative">
+                   <div className="w-[48px] h-[48px] rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/30 z-10 text-xl shadow-sm">⚡</div>
+                   <div className="pt-1">
+                     <h4 className="text-white font-serif text-xl leading-none mb-2">Current Curriculum</h4>
+                     <p className="text-sm text-white/80 font-medium">AI and workflows for 2026+</p>
+                   </div>
+                 </div>
+
                </div>
+               
+               <div className="mt-10 pt-8 border-t border-white/20 text-[13px] text-white/90 font-medium text-center bg-white/5 -mx-8 px-8 -mb-8 pb-8 rounded-b-[32px] leading-relaxed">
+                 Most networks offer only one or two of these pillars. The magic of WFC is where all three intersect.
+               </div>
+               
              </motion.div>
-             <motion.div 
-               animate={{ y: [0, 15, 0] }} 
-               transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-               className="absolute z-0 top-10 -left-10 w-72 aspect-[3/4] bg-white/10 backdrop-blur-md rounded-[24px] border border-white/20 -rotate-6"
-             />
-             <motion.div 
-               animate={{ y: [0, -10, 0] }} 
-               transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-               className="absolute z-0 -bottom-10 right-0 w-64 aspect-[3/4] bg-gold/10 backdrop-blur-md rounded-[24px] border border-gold/20 rotate-12"
-             />
           </div>
         </div>
       </section>
@@ -149,94 +188,245 @@ export default function Home() {
       </div>
 
       {/* SECTION 4: The Problem */}
-      <section className="py-24 bg-bg">
+      <section className="py-32 bg-bg text-center text-primary">
         <div className="max-w-7xl mx-auto px-6">
           <Reveal>
-            <h2 className="font-serif text-4xl md:text-5xl text-primary max-w-3xl mb-16 tracking-tight">
-              Free groups give you noise. Premium networks cost ₹80,000. WFC is the missing middle.
+            <h2 className="font-serif text-[40px] md:text-[56px] leading-[1.1] text-primary max-w-4xl mx-auto mb-6 tracking-tight">
+              Why Bangalore needs a new space for women founders
             </h2>
+            <p className="text-lg md:text-xl text-charcoal/80 max-w-3xl mx-auto mb-20 font-medium">
+              For too long, women entrepreneurs have had to choose between chaotic free groups and expensive corporate networks. We built the middle ground.
+            </p>
           </Reveal>
           
-          <StaggerReveal className="grid md:grid-cols-3 gap-8">
-            <div className="p-8 rounded-[24px] bg-white border border-border flex flex-col gap-4">
-              <div className="w-12 h-12 rounded-full bg-trust flex items-center justify-center mb-4">💬</div>
-              <h3 className="font-serif text-xl text-primary">Free Communities</h3>
-              <p className="text-muted text-sm leading-relaxed">No structure. No mandated referrals. Just noise and self-promotion.</p>
+          <StaggerReveal className="grid md:grid-cols-3 gap-8 text-left">
+            {/* Free */}
+            <div className="p-8 md:p-10 rounded-none bg-[#FAFAFA] border border-[#EBEBEB] flex flex-col group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+              <h3 className="font-serif text-2xl text-[#1A1A1A] mb-4 group-hover:text-gold transition-colors">Free WhatsApp Groups</h3>
+              <div className="flex items-baseline gap-1 mb-2">
+                <span className="font-serif text-4xl text-[#1A1A1A]">₹0</span>
+                <span className="text-sm text-gray-500 font-medium">/ year</span>
+              </div>
+              <p className="italic text-[#1A1A1A]/70 text-[15px] pb-8 border-b border-[#EBEBEB] mb-8">Noisy and unverified</p>
+              
+              <ul className="space-y-4">
+                <li className="flex items-start gap-4"><span className="text-[#FF4A4A] mt-0.5 text-lg">✕</span> <span className="text-gray-700 text-[15px]">Spam messages & random forwards</span></li>
+                <li className="flex items-start gap-4"><span className="text-[#FF4A4A] mt-0.5 text-lg">✕</span> <span className="text-gray-700 text-[15px]">No vetting or quality control</span></li>
+                <li className="flex items-start gap-4"><span className="text-[#FF4A4A] mt-0.5 text-lg">✕</span> <span className="text-gray-700 text-[15px]">Fake profiles & time-wasters</span></li>
+                <li className="flex items-start gap-4"><span className="text-[#FF4A4A] mt-0.5 text-lg">✕</span> <span className="text-gray-700 text-[15px]">Zero structured networking</span></li>
+              </ul>
             </div>
             
-            <div className="p-8 rounded-[24px] bg-white border border-border flex flex-col gap-4">
-              <div className="w-12 h-12 rounded-full bg-trust flex items-center justify-center mb-4">💼</div>
-              <h3 className="font-serif text-xl text-primary">Premium Networks</h3>
-              <p className="text-muted text-sm leading-relaxed">Inaccessible for micro-founders. High entry barrier at ₹60K–1L/year.</p>
+            {/* Traditional */}
+            <div className="p-8 md:p-10 rounded-none bg-[#FAFAFA] border border-[#EBEBEB] flex flex-col group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+              <h3 className="font-serif text-2xl text-[#1A1A1A] mb-4 group-hover:text-gold transition-colors">Traditional Networks</h3>
+              <div className="flex items-baseline gap-1 mb-2">
+                <span className="font-serif text-4xl text-[#1A1A1A]">₹80,000<span className="text-2xl font-sans">+</span></span>
+                <span className="text-sm text-gray-500 font-medium">/ year</span>
+              </div>
+              <p className="italic text-[#1A1A1A]/70 text-[15px] pb-8 border-b border-[#EBEBEB] mb-8">Prohibitively expensive</p>
+              
+              <ul className="space-y-4">
+                <li className="flex items-start gap-4"><span className="text-[#FF4A4A] mt-0.5 text-lg">✕</span> <span className="text-gray-700 text-[15px]">Corporate-heavy, male-dominated</span></li>
+                <li className="flex items-start gap-4"><span className="text-[#FF4A4A] mt-0.5 text-lg">✕</span> <span className="text-gray-700 text-[15px]">High pressure to give referrals</span></li>
+                <li className="flex items-start gap-4"><span className="text-[#FF4A4A] mt-0.5 text-lg">✕</span> <span className="text-gray-700 text-[15px]">Rigid weekly attendance rules</span></li>
+                <li className="flex items-start gap-4"><span className="text-[#FF4A4A] mt-0.5 text-lg">✕</span> <span className="text-gray-700 text-[15px]">Intimidating for early-stage founders</span></li>
+              </ul>
             </div>
             
-            <div className="p-8 rounded-[24px] bg-white border-2 border-gold relative shadow-sm scale-[1.02] transform transition-transform">
-              <div className="absolute top-0 right-8 -mt-3 bg-gold text-primary text-[10px] font-bold uppercase tracking-widest py-1 px-3 rounded-full">The Sweet Spot</div>
-              <div className="w-12 h-12 rounded-full bg-gold/20 flex items-center justify-center mb-4">👑</div>
-              <h3 className="font-serif text-xl text-primary">WFC Ecosystem</h3>
-              <p className="text-charcoal font-medium text-sm leading-relaxed">Structured, hyperlocal, AI-enabled capability building at ₹3,999/year.</p>
+            {/* WFC */}
+            <div className="p-8 md:p-10 rounded-none bg-[#2A0A18] border-2 border-gold relative flex flex-col shadow-2xl transform md:scale-105 z-10 transition-all duration-500 hover:scale-[1.05]">
+              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gold text-[#2A0A18] text-[11px] font-bold uppercase tracking-widest py-1 px-4 shadow-md whitespace-nowrap">Our Solution</div>
+              <h3 className="font-serif text-2xl text-white mb-4">Women Founders Circle</h3>
+              <div className="flex items-baseline gap-1 mb-2 text-gold">
+                <span className="font-serif text-4xl">₹3,999</span>
+                <span className="text-sm text-gold/80 font-medium">/ year</span>
+              </div>
+              <p className="italic text-white/70 text-[15px] pb-8 border-b border-white/10 mb-8">The missing middle</p>
+              
+              <ul className="space-y-4">
+                <li className="flex items-start gap-4"><span className="text-gold mt-0.5 text-lg">✓</span> <span className="text-white/90 text-[15px]">100% verified women founders only</span></li>
+                <li className="flex items-start gap-4"><span className="text-gold mt-0.5 text-lg">✓</span> <span className="text-white/90 text-[15px]">Hyperlocal Bangalore chapters</span></li>
+                <li className="flex items-start gap-4"><span className="text-gold mt-0.5 text-lg">✓</span> <span className="text-white/90 text-[15px]">Structured, supportive referrals</span></li>
+                <li className="flex items-start gap-4"><span className="text-gold mt-0.5 text-lg">✓</span> <span className="text-white/90 text-[15px]">Premium networking, affordable price</span></li>
+              </ul>
             </div>
           </StaggerReveal>
         </div>
       </section>
 
-      {/* SECTION 5: What You Get (Bento Grid) */}
-      <section className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-6">
-          <Reveal className="mb-16">
+      {/* SECTION 4.5: What is WFC */}
+      <section className="py-24 bg-[#FAF6F0] relative overflow-hidden">
+        <div className="absolute inset-0 z-0">
+          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gold/5 rounded-full blur-[100px]" />
+          <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gold/5 rounded-full blur-[100px]" />
+        </div>
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
+          <Reveal className="mb-20 text-center">
+            <h2 className="font-serif text-[40px] md:text-[56px] leading-[1.1] text-primary tracking-tight">
+              What is Women Founders Circle (WFC)?
+            </h2>
+            <p className="text-xl text-charcoal/80 mt-6 max-w-3xl mx-auto font-medium">
+              We are a curated, hyperlocal ecosystem designed for women founders in Bangalore to connect, collaborate, and grow.
+            </p>
+          </Reveal>
+
+          <StaggerReveal className="grid md:grid-cols-3 gap-8">
+            <motion.div 
+              whileHover={{ y: -8, scale: 1.02 }}
+              transition={{ duration: 0.3 }}
+              className="bg-white rounded-[32px] p-10 border border-border/50 shadow-sm hover:shadow-xl relative overflow-hidden group"
+            >
+              <div className="absolute top-0 right-0 w-32 h-32 bg-trust rounded-bl-full -mr-16 -mt-16 transition-transform group-hover:scale-110" />
+               <div className="w-16 h-16 rounded-full bg-trust text-gold flex items-center justify-center text-3xl mb-8 relative z-10">
+                 🤝
+               </div>
+               <h3 className="font-serif text-2xl text-primary mb-4 relative z-10">Hyperlocal Chapters</h3>
+               <p className="text-charcoal/80 leading-relaxed relative z-10">
+                 We build communities based on Bangalore zones (e.g., Koramangala, Indiranagar) so you actually meet and build deep relationships without dealing with city traffic.
+               </p>
+            </motion.div>
+
+            <motion.div 
+              whileHover={{ y: -8, scale: 1.02 }}
+              transition={{ duration: 0.3 }}
+              className="bg-white rounded-[32px] p-10 border border-border/50 shadow-sm hover:shadow-xl relative overflow-hidden group"
+            >
+              <div className="absolute top-0 right-0 w-32 h-32 bg-[#2A0A18]/5 rounded-bl-full -mr-16 -mt-16 transition-transform group-hover:scale-110" />
+               <div className="w-16 h-16 rounded-full bg-[#2A0A18]/5 text-[#2A0A18] flex items-center justify-center text-3xl mb-8 relative z-10">
+                 🛡️
+               </div>
+               <h3 className="font-serif text-2xl text-primary mb-4 relative z-10">100% Verified Founders</h3>
+               <p className="text-charcoal/80 leading-relaxed relative z-10">
+                 Every member undergoes a vetting process. No spam, no vendors pitching you constantly—just real founders going through similar journeys.
+               </p>
+            </motion.div>
+
+            <motion.div 
+              whileHover={{ y: -8, scale: 1.02 }}
+              transition={{ duration: 0.3 }}
+              className="bg-white rounded-[32px] p-10 border border-border/50 shadow-sm hover:shadow-xl relative overflow-hidden group"
+            >
+               <div className="absolute top-0 right-0 w-32 h-32 bg-gold/10 rounded-bl-full -mr-16 -mt-16 transition-transform group-hover:scale-110" />
+               <div className="w-16 h-16 rounded-full bg-gold/10 text-gold flex items-center justify-center text-3xl mb-8 relative z-10">
+                 📈
+               </div>
+               <h3 className="font-serif text-2xl text-primary mb-4 relative z-10">Structured Growth</h3>
+               <p className="text-charcoal/80 leading-relaxed relative z-10">
+                 Beyond just meetups, we offer a mandated referral system, monthly curriculum, and AI workflows to ensure your business actually grows.
+               </p>
+            </motion.div>
+          </StaggerReveal>
+        </div>
+      </section>
+
+      {/* SECTION 5: What You Get (Flywheel) */}
+      <section className="py-24 bg-white relative overflow-hidden">
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
+        <div className="max-w-7xl mx-auto px-6 relative">
+          <Reveal className="mb-16 text-center">
             <h2 className="font-serif text-4xl md:text-5xl text-primary mb-4 tracking-tight">What ₹3,999 unlocks</h2>
-            <p className="text-lg text-muted">Over ₹80,000 in equivalent value. The gap is the product.</p>
+            <p className="text-lg text-muted">A structured engine worth over ₹80,000/year in equivalent business value.</p>
           </Reveal>
           
-          <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-6 gap-6 auto-rows-[240px]">
-            {/* Bento 1: Large */}
-            <Reveal className="md:col-span-2 lg:col-span-3 row-span-2 group" delay={0.1}>
-              <div className="h-full w-full rounded-[24px] bg-trust border border-border p-8 flex flex-col justify-between hover:-translate-y-1 hover:border-gold transition-all duration-300 relative overflow-hidden">
-                <div className="z-10 relative">
-                  <h3 className="font-serif text-2xl text-primary mb-2">Verified Founder Badge</h3>
-                  <p className="text-sm text-muted max-w-sm">Elevate your credibility instantly with industry-recognized verification status within the BLR ecosystem.</p>
+          {/* Desktop Flywheel */}
+          <div className="relative w-full h-[600px] md:h-[800px] hidden md:flex items-center justify-center overflow-hidden my-12">
+             {/* Concentric Circles (Orbits) */}
+             <motion.div 
+               className="absolute w-[700px] h-[700px] rounded-full border border-[#EBEBEB]"
+               animate={{ rotate: 360 }}
+               transition={{ duration: 120, repeat: Infinity, ease: "linear" }}
+             />
+             <motion.div 
+               className="absolute w-[450px] h-[450px] rounded-full border border-gold/30 border-dashed"
+               animate={{ rotate: -360 }}
+               transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
+             />
+             
+             {/* Central Hub */}
+             <motion.div 
+                className="absolute z-30 w-56 h-56 bg-[#2A0A18] rounded-full flex flex-col items-center justify-center text-white shadow-[0_0_60px_rgba(212,175,55,0.4)] border border-gold/50"
+                initial={{ scale: 0 }}
+                whileInView={{ scale: 1 }}
+                transition={{ type: "spring", stiffness: 100, damping: 20 }}
+                viewport={{ once: true }}
+             >
+                <div className="absolute inset-0 rounded-full border border-gold/20 scale-110 animate-ping opacity-20" />
+                <span className="font-serif text-[64px] leading-none mb-1">WFC</span>
+                <span className="text-gold text-[11px] tracking-[0.2em] font-bold uppercase">The Ecosystem</span>
+             </motion.div>
+             
+             {/* Flywheel Items */}
+             {[
+               { icon: '🔒', title: 'Category Exclusivity', desc: 'Your sector is locked in your zone. No direct competitors.' },
+               { icon: '🤝', title: 'Mandatory Referrals', desc: 'Tracked minimums to ensure you actually get business.' },
+               { icon: '🤖', title: 'AI Workflows', desc: 'Enterprise automation tailored specifically for founders.' },
+               { icon: '🛡️', title: 'Verified Profiles', desc: '100% vetted community. Strict no-nonsense policy.' },
+               { icon: '📢', title: 'BWP Spotlights', desc: 'Direct brand promotion to a 1.5 Lakh member network.' },
+               { icon: '📚', title: 'Monthly Curriculum', desc: 'Result-oriented training from sales to systems.' },
+             ].map((feat, i) => {
+                const angle = (i * Math.PI * 2) / 6;
+                // We want the items to sit on the outer circle
+                const radius = 350; 
+                const x = Math.cos(angle) * radius;
+                const y = Math.sin(angle) * radius;
+                
+                return (
+                  <motion.div
+                    key={i}
+                    className="absolute bg-white w-[260px] p-6 rounded-[24px] shadow-2xl border border-border/60 z-40 flex flex-col items-center text-center group cursor-default"
+                    initial={{ opacity: 0, scale: 0.5, x: 0, y: 0 }}
+                    whileInView={{ opacity: 1, scale: 1, x, y }}
+                    transition={{ 
+                      duration: 0.8, 
+                      delay: 0.2 + i * 0.1, 
+                      type: "spring", stiffness: 70 
+                    }}
+                    viewport={{ once: true }}
+                  >
+                     <div className="absolute inset-0 bg-gold/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-[24px]" />
+                     <div className="w-14 h-14 rounded-full bg-[#FAF6F0] border border-gold/20 text-2xl flex items-center justify-center mb-4 text-[#2A0A18] group-hover:scale-110 transition-transform shadow-sm relative z-10">
+                       {feat.icon}
+                     </div>
+                     <h4 className="font-serif text-[19px] text-primary mb-2 relative z-10 leading-tight">{feat.title}</h4>
+                     <p className="text-[13px] text-muted relative z-10 leading-relaxed">{feat.desc}</p>
+                  </motion.div>
+                );
+             })}
+          </div>
+
+          {/* Mobile Linear View */}
+          <div className="md:hidden grid gap-4 relative mt-16 pb-8">
+            <div className="w-32 h-32 mx-auto bg-[#2A0A18] rounded-full flex flex-col items-center justify-center text-white shadow-[0_0_30px_rgba(212,175,55,0.4)] border border-gold/50 mb-8 relative">
+              <div className="absolute inset-0 rounded-full border border-gold/20 scale-110 animate-ping opacity-20" />
+              <span className="font-serif text-4xl mb-1">WFC</span>
+              <span className="text-gold text-[9px] tracking-[0.2em] font-bold uppercase text-center leading-tight">The Ecosystem</span>
+            </div>
+            {[
+               { icon: '🔒', title: 'Category Exclusivity', desc: 'Your sector is locked in your zone. No direct competitors.' },
+               { icon: '🤝', title: 'Mandatory Referrals', desc: 'Tracked minimums to ensure you actually get business.' },
+               { icon: '🤖', title: 'AI Workflows', desc: 'Enterprise automation tailored specifically for founders.' },
+               { icon: '🛡️', title: 'Verified Profiles', desc: '100% vetted community. Strict no-nonsense policy.' },
+               { icon: '📢', title: 'BWP Spotlights', desc: 'Direct brand promotion to a 1.5 Lakh member network.' },
+               { icon: '📚', title: 'Monthly Curriculum', desc: 'Result-oriented training from sales to systems.' },
+             ].map((feat, i) => (
+              <motion.div
+                key={i}
+                className="bg-white p-5 rounded-[20px] shadow-sm border border-[#EBEBEB] flex items-start gap-4"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                viewport={{ once: true }}
+              >
+                <div className="w-12 h-12 shrink-0 rounded-full bg-[#FAF6F0] border border-gold/20 flex items-center justify-center text-xl text-[#2A0A18] shadow-sm mt-0.5">
+                  {feat.icon}
                 </div>
-                <div className="absolute bottom-[-10%] right-[-5%] w-3/4 aspect-video bg-white rounded-t-xl shadow-lg border border-border/50 translate-x-[10%] translate-y-[10%] group-hover:translate-x-[5%] group-hover:translate-y-[5%] transition-transform duration-500 flex items-center justify-center text-primary/20">
-                   [Badge Mockup]
+                <div>
+                  <h4 className="font-serif text-lg text-primary mb-1 leading-tight">{feat.title}</h4>
+                  <p className="text-[14px] text-muted leading-relaxed">{feat.desc}</p>
                 </div>
-              </div>
-            </Reveal>
-
-            {/* Bento 2: Medium */}
-            <Reveal className="md:col-span-2 lg:col-span-3 row-span-1 group" delay={0.2}>
-              <div className="h-full w-full rounded-[24px] bg-bg border border-border p-8 hover:-translate-y-1 hover:border-gold transition-all duration-300">
-                <h3 className="font-serif text-xl text-primary mb-2">Hyperlocal Chapter</h3>
-                <p className="text-sm text-muted">30 non-competing founders. Only one seat per category. Complete market capture in your neighbourhood.</p>
-              </div>
-            </Reveal>
-
-            {/* Bento 3: Medium */}
-            <Reveal className="md:col-span-2 lg:col-span-3 row-span-1 group" delay={0.3}>
-              <div className="h-full w-full rounded-[24px] bg-primary text-white border border-border p-8 hover:-translate-y-1 hover:border-gold transition-all duration-300">
-                <h3 className="font-serif text-xl mb-2 text-gold">AI & Digital Training</h3>
-                <p className="text-sm text-white/70">Monthly masterclasses led by Ronak Desai to automate your operations and scale your brand.</p>
-              </div>
-            </Reveal>
-
-            {/* Bentos Small */}
-            <Reveal className="md:col-span-1 lg:col-span-2 row-span-1 group" delay={0.4}>
-              <div className="h-full w-full rounded-[24px] bg-white border border-border p-8 hover:-translate-y-1 hover:border-gold transition-all duration-300">
-                <h3 className="font-serif text-lg text-primary mb-2">BWP Spotlights</h3>
-                <p className="text-xs text-muted">Dedicated visibility across the 1.5 Lakh member group.</p>
-              </div>
-            </Reveal>
-            <Reveal className="md:col-span-1 lg:col-span-2 row-span-1 group" delay={0.5}>
-              <div className="h-full w-full rounded-[24px] bg-white border border-border p-8 hover:-translate-y-1 hover:border-gold transition-all duration-300">
-                <h3 className="font-serif text-lg text-primary mb-2">Referral Engine</h3>
-                <p className="text-xs text-muted">Mandated, warm, cross-traded business passing.</p>
-              </div>
-            </Reveal>
-            <Reveal className="md:col-span-2 lg:col-span-2 row-span-1 group" delay={0.6}>
-              <div className="h-full w-full rounded-[24px] bg-white border border-border p-8 hover:-translate-y-1 hover:border-gold transition-all duration-300">
-                <h3 className="font-serif text-lg text-primary mb-2">Subsidized Services</h3>
-                <p className="text-xs text-muted">Internal commerce pricing for essential business tech.</p>
-              </div>
-            </Reveal>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
@@ -252,11 +442,13 @@ export default function Home() {
             {/* Swati */}
             <Reveal>
               <div className="group">
-                <div className="w-full aspect-[4/5] bg-trust rounded-3xl mb-8 overflow-hidden relative">
-                  <motion.div style={{ y: parallaxY1 }} className="absolute inset-0 bg-coral/20 flex flex-col items-center justify-center p-8 text-center">
-                    <span className="font-serif text-3xl text-primary/40 [writing-mode:vertical-rl] -rotate-180 absolute right-4 bottom-4">Swati Desai</span>
-                    <span className="text-sm font-medium">[ Founder Photo Placeholder ]</span>
-                  </motion.div>
+                <div className="w-full rounded-[24px] mb-8 overflow-hidden border border-border bg-trust">
+                  <img 
+                    src="https://storage.googleapis.com/ronak-ai-website/Swati%20Pic.jpeg" 
+                    alt="Swati Desai" 
+                    referrerPolicy="no-referrer"
+                    className="w-full h-auto block"
+                  />
                 </div>
                 <h3 className="font-serif text-3xl text-primary mb-2">Swati Desai</h3>
                 <p className="text-gold font-medium mb-6 uppercase tracking-widest text-xs">Founder, WFC & Bangalore Women Power</p>
@@ -280,11 +472,13 @@ export default function Home() {
             {/* Ronak */}
             <Reveal delay={0.2}>
               <div className="group">
-                <div className="w-full aspect-[4/5] bg-trust rounded-3xl mb-8 overflow-hidden relative">
-                  <motion.div style={{ y: parallaxY2 }} className="absolute inset-0 bg-forest/20 flex flex-col items-center justify-center p-8 text-center mt-[-10%] h-[120%]">
-                    <span className="font-serif text-3xl text-primary/40 [writing-mode:vertical-rl] -rotate-180 absolute right-4 bottom-12">Ronak Desai</span>
-                    <span className="text-sm font-medium">[ Advisor Photo Placeholder ]</span>
-                  </motion.div>
+                <div className="w-full rounded-[24px] mb-8 overflow-hidden border border-border bg-trust">
+                  <img 
+                    src="https://storage.googleapis.com/ronak-ai-website/Ronak%20Image%20Trainer.png" 
+                    alt="Ronak Desai" 
+                    referrerPolicy="no-referrer"
+                    className="w-full h-auto block"
+                  />
                 </div>
                 <h3 className="font-serif text-3xl text-primary mb-2">Ronak Desai</h3>
                 <p className="text-gold font-medium mb-6 uppercase tracking-widest text-xs">Strategic Advisor — Digital, AI & Growth</p>
@@ -379,6 +573,62 @@ export default function Home() {
               </div>
             ))}
           </motion.div>
+        </div>
+      </section>
+
+      {/* SECTION 8.5: Sectors Covered */}
+      <section className="py-32 bg-[#2A0A18] text-white relative overflow-hidden">
+        {/* Subtle background glow */}
+        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gold/10 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-white/5 rounded-full blur-[100px] pointer-events-none" />
+        
+        <div className="max-w-7xl mx-auto px-6 relative z-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-20">
+            <Reveal>
+              <h2 className="font-serif text-[40px] md:text-[56px] leading-[1.1] tracking-tight max-w-2xl">
+                Sectors we cover
+              </h2>
+              <p className="text-lg md:text-xl text-white/70 mt-6 max-w-xl font-medium">
+                One founder per category per zone. Exclusive representation to ensure true collaboration and zero competition.
+              </p>
+            </Reveal>
+            <Reveal delay={0.2}>
+               <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-6 py-3 inline-flex items-center gap-3">
+                 <span className="w-2.5 h-2.5 rounded-full bg-gold animate-pulse" />
+                 <span className="text-sm font-bold tracking-widest uppercase text-gold">Applications open</span>
+               </div>
+            </Reveal>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
+            {[
+              { name: 'Food & Beverage', icon: '🍽️' },
+              { name: 'Fashion & Apparel', icon: '👗' },
+              { name: 'Jewelry & Accessories', icon: '✨' },
+              { name: 'Health & Wellness', icon: '🌿' },
+              { name: 'Professional Services', icon: '💼' },
+              { name: 'Education & Coaching', icon: '📚' },
+              { name: 'Arts & Home Decor', icon: '🎨' },
+              { name: 'Tech & IT Services', icon: '💻' },
+              { name: 'Real Estate', icon: '🏗️' },
+              { name: 'Others', icon: '✦' }
+            ].map((sector, i) => (
+              <Reveal key={i} delay={i * 0.05}>
+                <motion.div 
+                  whileHover={{ y: -5, scale: 1.02 }}
+                  transition={{ duration: 0.3 }}
+                  className="bg-white/5 backdrop-blur-sm border border-white/10 hover:border-gold/50 rounded-[24px] p-6 h-full flex flex-col justify-between group cursor-default transition-colors shadow-lg"
+                >
+                  <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-2xl mb-8 group-hover:bg-gold/20 transition-colors">
+                    {sector.icon}
+                  </div>
+                  <h3 className="font-serif text-[18px] leading-tight text-white/90 group-hover:text-gold transition-colors">
+                    {sector.name}
+                  </h3>
+                </motion.div>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 

@@ -9,6 +9,7 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const isHome = location.pathname === '/';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -34,17 +35,17 @@ export default function Nav() {
   return (
     <nav
       className={cn(
-        'fixed top-0 inset-x-0 z-50 transition-all duration-300 border-b border-transparent origin-top',
-        scrolled 
-          ? 'bg-white/80 backdrop-blur-md border-border py-4 shadow-sm' 
-          : 'bg-transparent py-6'
+        'fixed top-0 inset-x-0 z-50 transition-all duration-300 origin-top',
+        scrolled || !isHome
+          ? 'bg-white/90 backdrop-blur-md border-b border-border py-4 shadow-sm' 
+          : 'bg-transparent py-6 border-b border-transparent'
       )}
     >
       <div className="w-full max-w-7xl mx-auto px-6 flex items-center justify-between">
         
         {/* Logo */}
         <Link to="/" className="flex items-center gap-1 group relative z-50">
-          <span className={cn("font-serif text-2xl font-semibold tracking-tight transition-colors", scrolled ? "text-primary" : "text-white")}>
+          <span className={cn("font-serif text-2xl font-semibold tracking-tight transition-colors", scrolled || !isHome ? "text-primary" : "text-white")}>
             WFC
           </span>
           <span className="w-1.5 h-1.5 rounded-full bg-gold mb-1 group-hover:scale-150 transition-transform" />
@@ -56,7 +57,7 @@ export default function Nav() {
             <Link
               key={link.label}
               to={link.href}
-              className={cn("text-sm font-medium transition-colors", scrolled ? "text-charcoal/80 hover:text-primary" : "text-white/80 hover:text-white")}
+              className={cn("text-sm font-medium transition-colors", scrolled || !isHome ? "text-charcoal/80 hover:text-primary" : "text-white/80 hover:text-white")}
             >
               {link.label}
             </Link>
@@ -70,7 +71,7 @@ export default function Nav() {
           </Link>
           
           <button 
-            className={cn("md:hidden p-2 -mr-2", scrolled ? "text-primary" : "text-white")}
+            className={cn("md:hidden p-2 -mr-2", scrolled || !isHome ? "text-primary" : "text-white")}
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
           >

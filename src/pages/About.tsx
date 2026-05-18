@@ -3,19 +3,27 @@ import { Reveal, StaggerReveal } from '../components/shared/RevealOnScroll';
 export default function About() {
   return (
     <div className="pt-24 pb-24 bg-bg min-h-screen">
-      <div className="max-w-4xl mx-auto px-6">
-        <Reveal>
-          <h1 className="font-serif text-5xl md:text-6xl text-primary text-center mb-8 tracking-tight">Built by women, <br className="hidden md:block"/>for women in business.</h1>
-          <p className="text-lg text-muted text-center max-w-2xl mx-auto mb-20 leading-relaxed">
-            What started as a Facebook group during the pandemic has evolved into a 1.5 Lakh strong movement of female economic empowerment in Bangalore.
-          </p>
-        </Reveal>
+      <div className="max-w-6xl mx-auto px-6">
+        {/* SECTION 1: Hero */}
+        <div className="grid md:grid-cols-2 gap-12 items-center mb-32 pt-12">
+          <Reveal>
+            <h1 className="font-serif text-[48px] md:text-[64px] leading-[1.1] text-primary mb-6 tracking-tight">Built by women, <br className="hidden md:block"/>for women in business.</h1>
+            <p className="text-lg md:text-xl text-charcoal/80 leading-relaxed font-medium max-w-lg">
+              What started as a Facebook group during the pandemic has evolved into a 1.5 Lakh strong movement of female economic empowerment in Bangalore.
+            </p>
+          </Reveal>
 
-        <Reveal delay={0.2}>
-           <div className="w-full aspect-[21/9] bg-trust border border-border rounded-3xl mb-24 flex items-center justify-center overflow-hidden">
-             <span className="text-muted text-sm font-medium tracking-wide">[ BWP Story / Video Placeholder ]</span>
-           </div>
-        </Reveal>
+          <Reveal delay={0.2}>
+             <div className="w-full aspect-[4/3] bg-trust border border-border rounded-[32px] overflow-hidden shadow-xl">
+               <img 
+                 src="https://storage.googleapis.com/women-founder-circle/FB%20Group%20Image%201.jpg" 
+                 alt="Bangalore Women Power Community" 
+                 referrerPolicy="no-referrer"
+                 className="w-full h-full object-cover"
+               />
+             </div>
+          </Reveal>
+        </div>
 
         <div className="space-y-32">
           {/* Swati */}
@@ -33,10 +41,13 @@ export default function About() {
               </div>
             </Reveal>
             <Reveal className="order-1 md:order-2" delay={0.2}>
-               <div className="aspect-[4/5] bg-coral/10 rounded-[32px] border border-border p-4">
-                 <div className="w-full h-full bg-white rounded-[24px] flex items-center justify-center text-sm text-muted shadow-sm">
-                   [ Photo ]
-                 </div>
+               <div className="aspect-[4/5] bg-coral/10 rounded-[32px] border border-border overflow-hidden bg-trust">
+                 <img 
+                   src="https://storage.googleapis.com/women-founder-circle/Swati%20Profile%20Pic.jpeg" 
+                   alt="Swati Desai" 
+                   referrerPolicy="no-referrer"
+                   className="w-full h-full object-cover object-top"
+                 />
                </div>
             </Reveal>
           </div>
@@ -44,10 +55,13 @@ export default function About() {
           {/* Ronak */}
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <Reveal delay={0.2}>
-               <div className="aspect-[4/5] bg-forest/10 rounded-[32px] border border-border p-4">
-                 <div className="w-full h-full bg-white rounded-[24px] flex items-center justify-center text-sm text-muted shadow-sm">
-                   [ Photo ]
-                 </div>
+               <div className="aspect-[4/5] rounded-[32px] border border-border overflow-hidden flex items-end justify-center bg-trust">
+                 <img 
+                   src="https://storage.googleapis.com/ronak-ai-website/Ronak%20Image%20Trainer.png" 
+                   alt="Ronak Desai" 
+                   referrerPolicy="no-referrer"
+                   className="w-full h-auto object-cover block"
+                 />
                </div>
             </Reveal>
             <Reveal>

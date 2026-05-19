@@ -88,14 +88,14 @@ app.post("/api/register", async (req, res) => {
           business_name, founder_name, whatsapp, email, address, social_link, website,
           zone, area, pincode, category, description, nature, has_gst, gst_number,
           ticket_size, unique_pitch, want_to_lead, lead_reason, goals, can_dedicate_time,
-          referral_code, razorpay_order_id
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23) RETURNING id`,
+          referral_code, razorpay_order_id, image_url
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24) RETURNING id`,
         [
           data.businessName, data.founderName, data.whatsapp, data.email, data.address,
           data.socialLink, data.website, data.zone, data.area, data.pincode,
           data.category, data.description, data.nature, data.hasGst, data.gstNumber,
           data.ticketSize, data.uniquePitch, data.wantToLead, data.leadReason, data.goals,
-          data.canDedicateTime, data.referralCode, order ? order.id : null
+          data.canDedicateTime, data.referralCode, order ? order.id : null, data.imageUrl || null
         ]
       );
       applicationId = result.rows[0].id;
@@ -234,19 +234,60 @@ app.post("/api/admin/members", async (req, res) => {
         business_name, founder_name, whatsapp, email, address, social_link, website,
         zone, area, pincode, category, description, nature, has_gst, gst_number,
         ticket_size, unique_pitch, want_to_lead, lead_reason, goals, can_dedicate_time,
-        payment_status
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)`,
+        payment_status, image_url
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)`,
       [
         data.business_name || '', data.founder_name || '', data.whatsapp || '', data.email || '', data.address || '',
         data.social_link || '', data.website || '', data.zone || '', data.area || '', data.pincode || '',
         data.category || '', data.description || '', data.nature || '', data.has_gst || 'no', data.gst_number || '',
         data.ticket_size || '', data.unique_pitch || '', data.want_to_lead || 'no', data.lead_reason || '', data.goals || '',
-        data.can_dedicate_time || '', data.payment_status || 'paid'
+        data.can_dedicate_time || '', data.payment_status || 'paid', data.image_url || null
       ]
     );
     res.json({ success: true });
   } catch (error: any) {
     console.error("Create Member Error:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post("/api/admin/members/bulk", async (req, res) => {
+  try {
+    if (req.headers.authorization !== `Bearer ${ADMIN_TOKEN}`) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    if (!pool) return res.status(500).json({ error: "DB not connected" });
+    
+    const members = req.body.members || [];
+    if (!Array.isArray(members) || members.length === 0) {
+      return res.status(400).json({ error: "No valid members data provided" });
+    }
+
+    let successCount = 0;
+    
+    // We do sequential inserts to make it simpler, we could use a single bulk insert but this is safer with varying fields
+    for (const data of members) {
+      await pool.query(
+        `INSERT INTO applications (
+          business_name, founder_name, whatsapp, email, address, social_link, website,
+          zone, area, pincode, category, description, nature, has_gst, gst_number,
+          ticket_size, unique_pitch, want_to_lead, lead_reason, goals, can_dedicate_time,
+          payment_status, image_url
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)`,
+        [
+          data.business_name || '', data.founder_name || '', data.whatsapp || '', data.email || '', data.address || '',
+          data.social_link || '', data.website || '', data.zone || '', data.area || '', data.pincode || '',
+          data.category || '', data.description || '', data.nature || '', data.has_gst || 'no', data.gst_number || '',
+          data.ticket_size || '', data.unique_pitch || '', data.want_to_lead || 'no', data.lead_reason || '', data.goals || '',
+          data.can_dedicate_time || '', data.payment_status || 'paid', data.image_url || null
+        ]
+      );
+      successCount++;
+    }
+
+    res.json({ success: true, count: successCount });
+  } catch (error: any) {
+    console.error("Bulk Insert Error:", error);
     res.status(500).json({ error: error.message });
   }
 });
@@ -265,12 +306,12 @@ app.put("/api/admin/members/:id", async (req, res) => {
       `UPDATE applications SET 
         business_name = $1, founder_name = $2, whatsapp = $3, email = $4, address = $5,
         social_link = $6, website = $7, zone = $8, area = $9, pincode = $10, category = $11,
-        description = $12, nature = $13, payment_status = $14
-       WHERE id = $15`,
+        description = $12, nature = $13, payment_status = $14, image_url = $15
+       WHERE id = $16`,
       [
         data.business_name || '', data.founder_name || '', data.whatsapp || '', data.email || '', data.address || '',
         data.social_link || '', data.website || '', data.zone || '', data.area || '', data.pincode || '',
-        data.category || '', data.description || '', data.nature || '', data.payment_status || 'paid', id
+        data.category || '', data.description || '', data.nature || '', data.payment_status || 'paid', data.image_url || null, id
       ]
     );
     res.json({ success: true });
@@ -292,6 +333,86 @@ app.delete("/api/admin/members/:id", async (req, res) => {
     res.json({ success: true });
   } catch (error: any) {
     console.error("Delete Member Error:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// --- Categories and Subcategories API ---
+
+app.get("/api/categories", async (req, res) => {
+  try {
+    if (!pool) return res.json([]);
+    const categoriesResult = await pool.query(`SELECT * FROM categories ORDER BY name`);
+    const subcatsResult = await pool.query(`SELECT * FROM subcategories ORDER BY name`);
+    
+    const categories = categoriesResult.rows.map(cat => {
+      return {
+        ...cat,
+        subcategories: subcatsResult.rows.filter(sub => sub.category_id === cat.id).map(sub => sub.name)
+      };
+    });
+    res.json(categories);
+  } catch (error: any) {
+    console.error("Fetch Categories Error:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post("/api/admin/categories/bulk", async (req, res) => {
+  try {
+    if (req.headers.authorization !== `Bearer ${ADMIN_TOKEN}`) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    if (!pool) return res.status(500).json({ error: "DB not connected" });
+    
+    const data = req.body.categories || [];
+    if (!Array.isArray(data) || data.length === 0) {
+      return res.status(400).json({ error: "No valid categories data provided" });
+    }
+
+    let successCount = 0;
+    
+    for (const row of data) {
+      const categoryName = row.category ? row.category.trim() : null;
+      const subcategoryName = row.subcategory ? row.subcategory.trim() : null;
+      
+      if (!categoryName) continue;
+
+      // Insert category if it doesn't exist
+      const catRes = await pool.query(
+        `INSERT INTO categories (name) VALUES ($1) ON CONFLICT (name) DO UPDATE SET name=EXCLUDED.name RETURNING id`,
+        [categoryName]
+      );
+      const catId = catRes.rows[0].id;
+
+      // Insert subcategory if provided
+      if (subcategoryName) {
+        await pool.query(
+          `INSERT INTO subcategories (category_id, name) VALUES ($1, $2) ON CONFLICT (category_id, name) DO NOTHING`,
+          [catId, subcategoryName]
+        );
+      }
+      successCount++;
+    }
+
+    res.json({ success: true, count: successCount });
+  } catch (error: any) {
+    console.error("Bulk Insert Categories Error:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.delete("/api/admin/categories/:id", async (req, res) => {
+  try {
+    if (req.headers.authorization !== `Bearer ${ADMIN_TOKEN}`) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    if (!pool) return res.status(500).json({ error: "DB not connected" });
+    const { id } = req.params;
+    await pool.query(`DELETE FROM categories WHERE id = $1`, [id]);
+    res.json({ success: true });
+  } catch (error: any) {
+    console.error("Delete Category Error:", error);
     res.status(500).json({ error: error.message });
   }
 });

@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CATEGORIES, ZONES } from '../lib/constants';
+import Papa from 'papaparse';
 
 type Member = {
   id: number;
@@ -11,6 +12,7 @@ type Member = {
   category: string;
   zone: string;
   payment_status: string;
+  image_url: string;
   // ... other fields as needed
 };
 
@@ -21,15 +23,20 @@ export default function Admin() {
   const [error, setError] = useState('');
   
   const [members, setMembers] = useState<Member[]>([]);
+  const [categoriesList, setCategoriesList] = useState<{id: number, name: string, subcategories: string[]}[]>([]);
+  const [activeTab, setActiveTab] = useState<'members' | 'categories'>('members');
   const [loading, setLoading] = useState(false);
   const [editingMember, setEditingMember] = useState<Partial<Member> | null>(null);
   const [isAdding, setIsAdding] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const categoriesFileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (token) {
-      fetchMembers();
+      if (activeTab === 'members') fetchMembers();
+      if (activeTab === 'categories') fetchCategories();
     }
-  }, [token]);
+  }, [token, activeTab]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,6 +80,37 @@ export default function Admin() {
       console.error(err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchCategories = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/categories');
+      if (res.ok) {
+        setCategoriesList(await res.json());
+      }
+    } catch (err: any) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteCategory = async (id: number) => {
+    if (!confirm('Are you sure you want to delete this category? All its subcategories will be removed.')) return;
+    try {
+      const res = await fetch(`/api/admin/categories/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        fetchCategories();
+      } else {
+        alert('Failed to delete category.');
+      }
+    } catch (err) {
+      console.error(err);
     }
   };
 
@@ -154,6 +192,94 @@ export default function Admin() {
     document.body.removeChild(link);
   };
 
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    Papa.parse(file, {
+      header: true,
+      skipEmptyLines: true,
+      complete: async (results) => {
+        if (results.errors.length) {
+          console.error("CSV Parse Errors:", results.errors);
+          alert("Error parsing CSV. Please check the console.");
+          return;
+        }
+
+        try {
+          const res = await fetch('/api/admin/members/bulk', {
+            method: 'POST',
+            headers: { 
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ members: results.data })
+          });
+          
+          const data = await res.json();
+          if (res.ok) {
+            alert(`Successfully uploaded ${data.count} members.`);
+            fetchMembers();
+          } else {
+            alert(`Failed to upload members: ${data.error}`);
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Error uploading members.');
+        }
+      }
+    });
+    
+    // Reset input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const handleCategoriesFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    Papa.parse(file, {
+      header: true,
+      skipEmptyLines: true,
+      complete: async (results) => {
+        if (results.errors.length) {
+          console.error("CSV Parse Errors:", results.errors);
+          alert("Error parsing CSV. Please check the console.");
+          return;
+        }
+
+        try {
+          const res = await fetch('/api/admin/categories/bulk', {
+            method: 'POST',
+            headers: { 
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ categories: results.data })
+          });
+          
+          const data = await res.json();
+          if (res.ok) {
+            alert(`Successfully uploaded ${data.count} categories/subcategories.`);
+            fetchCategories();
+          } else {
+            alert(`Failed to upload categories: ${data.error}`);
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Error uploading categories.');
+        }
+      }
+    });
+    
+    // Reset input
+    if (categoriesFileInputRef.current) {
+      categoriesFileInputRef.current.value = '';
+    }
+  };
+
   if (!token) {
     return (
       <div className="min-h-screen pt-32 pb-24 flex items-center justify-center bg-bg">
@@ -192,14 +318,30 @@ export default function Admin() {
         <div className="flex justify-between items-end mb-8">
           <div>
             <h1 className="font-serif text-4xl text-primary">Admin Dashboard</h1>
-            <p className="text-muted">Manage members and applications.</p>
+            <p className="text-muted">Manage members and categories.</p>
           </div>
           <div className="space-x-4">
-            <button onClick={downloadCSV} className="px-4 py-2 bg-white border border-border rounded-lg text-sm hover:border-gold transition-colors">Download CSV</button>
-            <button onClick={() => { setIsAdding(true); setEditingMember({}); }} className="px-4 py-2 bg-gold text-primary rounded-lg text-sm font-bold hover:bg-[#E6B762] transition-colors">Add Member</button>
-            <button onClick={handleLogout} className="text-sm border-b border-muted text-muted hover:text-charcoal transition-colors">Logout</button>
+            <button onClick={() => setActiveTab('members')} className={`px-4 py-2 rounded-lg text-sm font-bold transition-colors ${activeTab === 'members' ? 'bg-gold text-primary' : 'bg-white border border-border'}`}>Members</button>
+            <button onClick={() => setActiveTab('categories')} className={`px-4 py-2 rounded-lg text-sm font-bold transition-colors ${activeTab === 'categories' ? 'bg-gold text-primary' : 'bg-white border border-border'}`}>Categories</button>
+            
+            <button onClick={handleLogout} className="text-sm border-b border-muted text-muted hover:text-charcoal transition-colors ml-4">Logout</button>
           </div>
         </div>
+
+        {activeTab === 'members' && (
+          <>
+            <div className="flex justify-end mb-4 space-x-4">
+              <input 
+                type="file" 
+                accept=".csv" 
+                onChange={handleFileUpload} 
+                ref={fileInputRef} 
+                className="hidden" 
+              />
+              <button onClick={() => fileInputRef.current?.click()} className="px-4 py-2 bg-white border border-border rounded-lg text-sm hover:border-gold transition-colors">Upload Members CSV</button>
+              <button onClick={downloadCSV} className="px-4 py-2 bg-white border border-border rounded-lg text-sm hover:border-gold transition-colors">Download CSV</button>
+              <button onClick={() => { setIsAdding(true); setEditingMember({}); }} className="px-4 py-2 bg-gold text-primary rounded-lg text-sm font-bold hover:bg-[#E6B762] transition-colors">Add Member</button>
+            </div>
 
         {editingMember ? (
           <div className="bg-white p-6 rounded-2xl border border-border mb-8">
@@ -242,6 +384,11 @@ export default function Admin() {
                   <option value="paid">Paid</option>
                   <option value="failed">Failed</option>
                 </select>
+              </div>
+              
+              <div>
+                <label className="block text-xs text-muted mb-1">Image URL</label>
+                <input type="url" value={editingMember.image_url || ''} onChange={e => setEditingMember({...editingMember, image_url: e.target.value})} className="w-full border p-2 rounded" placeholder="https://" />
               </div>
               
               <div className="md:col-span-2 flex justify-end gap-3 mt-4">
@@ -301,6 +448,61 @@ export default function Admin() {
             </table>
           )}
         </div>
+        </>
+        )}
+
+        {activeTab === 'categories' && (
+          <>
+            <div className="flex justify-end mb-4 space-x-4">
+              <input 
+                type="file" 
+                accept=".csv" 
+                onChange={handleCategoriesFileUpload} 
+                ref={categoriesFileInputRef} 
+                className="hidden" 
+              />
+              <button onClick={() => categoriesFileInputRef.current?.click()} className="px-4 py-2 bg-white border border-border rounded-lg text-sm hover:border-gold transition-colors">Upload Categories CSV</button>
+            </div>
+            
+            <div className="bg-white rounded-2xl border border-border overflow-x-auto">
+              {loading ? (
+                <div className="p-8 text-center text-muted">Loading...</div>
+              ) : (
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-trust text-charcoal border-b border-border">
+                    <tr>
+                      <th className="p-4 font-bold">Category</th>
+                      <th className="p-4 font-bold">Subcategories</th>
+                      <th className="p-4 font-bold text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {categoriesList.map(cat => (
+                      <tr key={cat.id} className="border-b border-border/50 hover:bg-trust/10">
+                        <td className="p-4 font-medium">{cat.name}</td>
+                        <td className="p-4">
+                          <div className="flex flex-wrap gap-2">
+                            {cat.subcategories.map(sub => (
+                              <span key={sub} className="text-[10px] bg-gray-100 px-2 py-1 rounded">{sub}</span>
+                            ))}
+                          </div>
+                        </td>
+                        <td className="p-4 text-right space-x-3">
+                          <button onClick={() => handleDeleteCategory(cat.id)} className="text-red-500 hover:underline">Delete</button>
+                        </td>
+                      </tr>
+                    ))}
+                    {categoriesList.length === 0 && (
+                      <tr>
+                        <td colSpan={3} className="p-8 text-center text-muted">No categories found.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

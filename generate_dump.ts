@@ -20,6 +20,7 @@ async function main() {
     const values = keys.map(k => {
       if (row[k] === null) return 'NULL';
       if (typeof row[k] === 'number') return row[k];
+      if (row[k] instanceof Date) return "'" + row[k].toISOString() + "'";
       return "'" + String(row[k]).replace(/'/g, "''") + "'";
     });
     sql += 'INSERT INTO applications (' + keys.join(', ') + ') VALUES (' + values.join(', ') + ');\n';

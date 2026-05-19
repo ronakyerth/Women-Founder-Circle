@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { Check, ChevronRight } from 'lucide-react';
@@ -14,6 +14,7 @@ const formSchema = z.object({
   founderName: z.string().min(1, 'Founder name is required'),
   whatsapp: z.string().min(10, 'Valid WhatsApp number required'),
   email: z.string().email('Invalid email address'),
+  imageUrl: z.string().url('Must be a valid URL'),
   address: z.string().min(1, 'Address is required'),
   socialLink: z.string().url('Must be a valid URL'),
   website: z.string().optional(),
@@ -55,6 +56,19 @@ export default function Apply() {
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  const [categoriesList, setCategoriesList] = useState<{name: string, subcategories: string[]}[]>([]);
+  
+  useEffect(() => {
+    fetch('/api/categories')
+      .then(res => res.json())
+      .then(data => {
+        setCategoriesList(data.length > 0 ? data : CATEGORIES.map(c => ({ name: c, subcategories: [] })));
+      })
+      .catch(err => {
+        console.error("Error fetching categories:", err);
+        setCategoriesList(CATEGORIES.map(c => ({ name: c, subcategories: [] })));
+      });
+  }, []);
 
   const { register, handleSubmit, watch, trigger, formState: { errors } } = useReactHookForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -264,6 +278,14 @@ export default function Apply() {
                       </div>
 
                       <div>
+                        <label className="block text-sm font-medium text-primary mb-1">
+                          Upload your Pic of the seller <span className="text-coral text-xs ml-1">(strictly no brand logos, need to have personal pic)</span> *
+                        </label>
+                        <input type="url" placeholder="Enter Image URL (https://...)" {...register('imageUrl')} className="w-full px-4 py-3 rounded-lg border border-border focus:border-gold outline-none transition-colors bg-white" />
+                        {errors.imageUrl && <p className="text-xs text-coral mt-1">{errors.imageUrl.message}</p>}
+                      </div>
+
+                      <div>
                         <label className="block text-sm font-medium text-primary mb-1">Business Address *</label>
                         <textarea {...register('address')} rows={2} className="w-full px-4 py-3 rounded-lg border border-border focus:border-gold outline-none transition-colors resizer-none" placeholder="Primary operating address in Bangalore" />
                         {errors.address && <p className="text-xs text-coral mt-1">{errors.address.message}</p>}
@@ -283,7 +305,7 @@ export default function Apply() {
                     </div>
 
                     <div className="pt-4 flex justify-end">
-                      <MagneticButton type="button" onClick={() => nextStep(['businessName', 'founderName', 'whatsapp', 'email', 'address', 'socialLink'])}>Continue <ChevronRight size={16} className="ml-1"/></MagneticButton>
+                      <MagneticButton type="button" onClick={() => nextStep(['businessName', 'founderName', 'whatsapp', 'email', 'imageUrl', 'address', 'socialLink'])}>Continue <ChevronRight size={16} className="ml-1"/></MagneticButton>
                     </div>
                   </div>
                 )}
@@ -354,7 +376,15 @@ export default function Apply() {
                         <label className="block text-sm font-medium text-primary mb-1">Business Category *</label>
                         <select {...register('category')} className="w-full px-4 py-3 rounded-lg border border-border focus:border-gold outline-none transition-colors bg-white appearance-none">
                           <option value="">Select a category...</option>
-                          {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                          {categoriesList.map(c => (
+                            c.subcategories && c.subcategories.length > 0 ? (
+                              <optgroup key={c.name} label={c.name}>
+                                {c.subcategories.map(sub => <option key={sub} value={`${c.name} - ${sub}`}>{sub}</option>)}
+                              </optgroup>
+                            ) : (
+                              <option key={c.name} value={c.name}>{c.name}</option>
+                            )
+                          ))}
                         </select>
                         {errors.category && <p className="text-xs text-coral mt-1">{errors.category.message}</p>}
                       </div>

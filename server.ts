@@ -22,6 +22,31 @@ const pool = process.env.DATABASE_URL
     })
   : null;
 
+// Initialize Database Schema automatically for Render and dev environments
+async function initializeDB() {
+  if (!pool) return;
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS categories (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(255) NOT NULL UNIQUE
+      );
+      CREATE TABLE IF NOT EXISTS subcategories (
+        id SERIAL PRIMARY KEY,
+        category_id INTEGER REFERENCES categories(id) ON DELETE CASCADE,
+        name VARCHAR(255) NOT NULL,
+        UNIQUE(category_id, name)
+      );
+      ALTER TABLE applications ADD COLUMN IF NOT EXISTS image_url VARCHAR(1000);
+      ALTER TABLE applications ADD COLUMN IF NOT EXISTS subcategory VARCHAR(255);
+    `);
+    console.log("DB schema synchronized");
+  } catch (err) {
+    console.error("DB schema sync error (might already exist or permission issue):", err);
+  }
+}
+initializeDB();
+
 // Initialize Razorpay
 const razorpay = (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET)
   ? new Razorpay({
@@ -86,14 +111,14 @@ app.post("/api/register", async (req, res) => {
       const result = await pool.query(
         `INSERT INTO applications (
           business_name, founder_name, whatsapp, email, address, social_link, website,
-          zone, area, pincode, category, description, nature, has_gst, gst_number,
+          zone, area, pincode, category, subcategory, description, nature, has_gst, gst_number,
           ticket_size, unique_pitch, want_to_lead, lead_reason, goals, can_dedicate_time,
           referral_code, razorpay_order_id, image_url
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24) RETURNING id`,
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25) RETURNING id`,
         [
           data.businessName, data.founderName, data.whatsapp, data.email, data.address,
           data.socialLink, data.website, data.zone, data.area, data.pincode,
-          data.category, data.description, data.nature, data.hasGst, data.gstNumber,
+          data.category, data.subcategory || null, data.description, data.nature, data.hasGst, data.gstNumber,
           data.ticketSize, data.uniquePitch, data.wantToLead, data.leadReason, data.goals,
           data.canDedicateTime, data.referralCode, order ? order.id : null, data.imageUrl || null
         ]
@@ -150,7 +175,7 @@ app.get("/api/members", async (req, res) => {
   try {
     if (!pool) return res.json([]);
     const result = await pool.query(
-      `SELECT id, business_name, founder_name, category, zone, website, social_link 
+      `SELECT id, business_name, founder_name, category, subcategory, zone, website, social_link 
        FROM applications 
        WHERE payment_status = 'paid' 
        ORDER BY created_at DESC`
@@ -232,14 +257,14 @@ app.post("/api/admin/members", async (req, res) => {
     await pool.query(
       `INSERT INTO applications (
         business_name, founder_name, whatsapp, email, address, social_link, website,
-        zone, area, pincode, category, description, nature, has_gst, gst_number,
+        zone, area, pincode, category, subcategory, description, nature, has_gst, gst_number,
         ticket_size, unique_pitch, want_to_lead, lead_reason, goals, can_dedicate_time,
         payment_status, image_url
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)`,
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24)`,
       [
         data.business_name || '', data.founder_name || '', data.whatsapp || '', data.email || '', data.address || '',
         data.social_link || '', data.website || '', data.zone || '', data.area || '', data.pincode || '',
-        data.category || '', data.description || '', data.nature || '', data.has_gst || 'no', data.gst_number || '',
+        data.category || '', data.subcategory || null, data.description || '', data.nature || '', data.has_gst || 'no', data.gst_number || '',
         data.ticket_size || '', data.unique_pitch || '', data.want_to_lead || 'no', data.lead_reason || '', data.goals || '',
         data.can_dedicate_time || '', data.payment_status || 'paid', data.image_url || null
       ]
@@ -270,14 +295,14 @@ app.post("/api/admin/members/bulk", async (req, res) => {
       await pool.query(
         `INSERT INTO applications (
           business_name, founder_name, whatsapp, email, address, social_link, website,
-          zone, area, pincode, category, description, nature, has_gst, gst_number,
+          zone, area, pincode, category, subcategory, description, nature, has_gst, gst_number,
           ticket_size, unique_pitch, want_to_lead, lead_reason, goals, can_dedicate_time,
           payment_status, image_url
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)`,
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24)`,
         [
           data.business_name || '', data.founder_name || '', data.whatsapp || '', data.email || '', data.address || '',
           data.social_link || '', data.website || '', data.zone || '', data.area || '', data.pincode || '',
-          data.category || '', data.description || '', data.nature || '', data.has_gst || 'no', data.gst_number || '',
+          data.category || '', data.subcategory || null, data.description || '', data.nature || '', data.has_gst || 'no', data.gst_number || '',
           data.ticket_size || '', data.unique_pitch || '', data.want_to_lead || 'no', data.lead_reason || '', data.goals || '',
           data.can_dedicate_time || '', data.payment_status || 'paid', data.image_url || null
         ]
@@ -306,12 +331,12 @@ app.put("/api/admin/members/:id", async (req, res) => {
       `UPDATE applications SET 
         business_name = $1, founder_name = $2, whatsapp = $3, email = $4, address = $5,
         social_link = $6, website = $7, zone = $8, area = $9, pincode = $10, category = $11,
-        description = $12, nature = $13, payment_status = $14, image_url = $15
-       WHERE id = $16`,
+        subcategory = $12, description = $13, nature = $14, payment_status = $15, image_url = $16
+       WHERE id = $17`,
       [
         data.business_name || '', data.founder_name || '', data.whatsapp || '', data.email || '', data.address || '',
         data.social_link || '', data.website || '', data.zone || '', data.area || '', data.pincode || '',
-        data.category || '', data.description || '', data.nature || '', data.payment_status || 'paid', data.image_url || null, id
+        data.category || '', data.subcategory || null, data.description || '', data.nature || '', data.payment_status || 'paid', data.image_url || null, id
       ]
     );
     res.json({ success: true });

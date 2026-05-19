@@ -24,6 +24,7 @@ const formSchema = z.object({
   pincode: z.string().min(6, 'Pincode must be 6 digits'),
   // Step 3
   category: z.string().min(1, 'Category is required'),
+  subcategory: z.string().optional(),
   description: z.string().min(10, 'Please tell us a bit more (min 10 chars)'),
   nature: z.string().min(1, 'Please select business nature'),
   hasGst: z.enum(['yes', 'no']),
@@ -77,6 +78,9 @@ export default function Apply() {
       wantToLead: 'no',
     }
   });
+
+  const selectedCategory = watch('category');
+  const availableSubcategories = categoriesList.find(c => c.name === selectedCategory)?.subcategories || [];
 
   const nextStep = async (fieldsToValidate: (keyof FormData)[]) => {
     const isValid = await trigger(fieldsToValidate);
@@ -377,17 +381,24 @@ export default function Apply() {
                         <select {...register('category')} className="w-full px-4 py-3 rounded-lg border border-border focus:border-gold outline-none transition-colors bg-white appearance-none">
                           <option value="">Select a category...</option>
                           {categoriesList.map(c => (
-                            c.subcategories && c.subcategories.length > 0 ? (
-                              <optgroup key={c.name} label={c.name}>
-                                {c.subcategories.map(sub => <option key={sub} value={`${c.name} - ${sub}`}>{sub}</option>)}
-                              </optgroup>
-                            ) : (
-                              <option key={c.name} value={c.name}>{c.name}</option>
-                            )
+                            <option key={c.name} value={c.name}>{c.name}</option>
                           ))}
                         </select>
                         {errors.category && <p className="text-xs text-coral mt-1">{errors.category.message}</p>}
                       </div>
+                      
+                      {availableSubcategories.length > 0 && (
+                        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}>
+                          <label className="block text-sm font-medium text-primary mb-1 mt-4">Subcategory (Optional)</label>
+                          <select {...register('subcategory')} className="w-full px-4 py-3 rounded-lg border border-border focus:border-gold outline-none transition-colors bg-white appearance-none">
+                            <option value="">Select a subcategory...</option>
+                            {availableSubcategories.map(sub => (
+                              <option key={sub} value={sub}>{sub}</option>
+                            ))}
+                          </select>
+                          {errors.subcategory && <p className="text-xs text-coral mt-1">{errors.subcategory.message}</p>}
+                        </motion.div>
+                      )}
 
                       <div>
                         <label className="block text-sm font-medium text-primary mb-1">Tell us more about your Products/Services *</label>
@@ -444,7 +455,7 @@ export default function Apply() {
 
                     <div className="pt-4 flex justify-between">
                       <button type="button" onClick={prevStep} className="text-charcoal hover:text-primary px-4 py-2 font-medium">Back</button>
-                      <MagneticButton type="button" onClick={() => nextStep(['category', 'description', 'nature', 'ticketSize', 'hasGst'])}>Continue <ChevronRight size={16} className="ml-1"/></MagneticButton>
+                      <MagneticButton type="button" onClick={() => nextStep(['category', 'subcategory', 'description', 'nature', 'ticketSize', 'hasGst'])}>Continue <ChevronRight size={16} className="ml-1"/></MagneticButton>
                     </div>
                   </div>
                 )}
@@ -564,7 +575,10 @@ export default function Apply() {
                           <div className="text-muted">
                             <p className="font-bold text-charcoal">{ZONES.find(z => z.name === watch('zone'))?.name || 'Area'}</p>
                             <p>{watch('area')} - {watch('pincode')}</p>
-                            <p className="mt-1 text-gold">{watch('category')}</p>
+                            <p className="mt-1 text-gold">
+                              {watch('category')}
+                              {watch('subcategory') && ` > ${watch('subcategory')}`}
+                            </p>
                           </div>
                         </div>
                       </div>

@@ -10,6 +10,7 @@ type Member = {
   email: string;
   whatsapp: string;
   category: string;
+  subcategory?: string;
   zone: string;
   payment_status: string;
   image_url: string;
@@ -199,6 +200,7 @@ export default function Admin() {
     Papa.parse(file, {
       header: true,
       skipEmptyLines: true,
+      transformHeader: (header) => header.toLowerCase().trim(),
       complete: async (results) => {
         if (results.errors.length) {
           console.error("CSV Parse Errors:", results.errors);
@@ -243,6 +245,7 @@ export default function Admin() {
     Papa.parse(file, {
       header: true,
       skipEmptyLines: true,
+      transformHeader: (header) => header.toLowerCase().trim(),
       complete: async (results) => {
         if (results.errors.length) {
           console.error("CSV Parse Errors:", results.errors);
@@ -372,9 +375,18 @@ export default function Admin() {
               </div>
               <div>
                 <label className="block text-xs text-muted mb-1">Category</label>
-                <select value={editingMember.category || ''} onChange={e => setEditingMember({...editingMember, category: e.target.value})} className="w-full border p-2 rounded">
+                <select value={editingMember.category || ''} onChange={e => setEditingMember({...editingMember, category: e.target.value, subcategory: ''})} className="w-full border p-2 rounded">
                   <option value="">Select Category</option>
-                  {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                  {categoriesList.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs text-muted mb-1">Subcategory</label>
+                <select value={editingMember.subcategory || ''} onChange={e => setEditingMember({...editingMember, subcategory: e.target.value})} className="w-full border p-2 rounded">
+                  <option value="">Select Subcategory (Optional)</option>
+                  {categoriesList.find(c => c.name === editingMember.category)?.subcategories.map(sub => (
+                    <option key={sub} value={sub}>{sub}</option>
+                  ))}
                 </select>
               </div>
               <div>
@@ -425,7 +437,7 @@ export default function Admin() {
                     </td>
                     <td className="p-4">
                       <div className="text-xs truncate max-w-[200px]">{member.zone}</div>
-                      <div className="text-[10px] text-muted truncate max-w-[200px]">{member.category}</div>
+                      <div className="text-[10px] text-muted truncate max-w-[200px]">{member.category} {member.subcategory ? `> ${member.subcategory}` : ''}</div>
                     </td>
                     <td className="p-4">
                       {member.payment_status === 'paid' ? 

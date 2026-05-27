@@ -19,7 +19,11 @@ type Member = {
 };
 
 export default function Admin() {
-  useDocumentTitle('Admin Dashboard');
+  useDocumentTitle({ 
+    title: 'Admin Dashboard', 
+    description: 'Admin dashboard to manage members, categories, and site data for the Women Founder Circle platform.',
+    keywords: 'Admin, Dashboard, Member Management, Women Founders Circle'
+  });
   const [token, setToken] = useState(localStorage.getItem('admin_token') || '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -32,6 +36,8 @@ export default function Admin() {
   const [editingMember, setEditingMember] = useState<Partial<Member> | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 50;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const categoriesFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -77,6 +83,7 @@ export default function Admin() {
       });
       if (res.ok) {
         setMembers(await res.json());
+        setCurrentPage(1);
       } else {
         handleLogout(); // Token might be invalid
       }
@@ -479,7 +486,7 @@ export default function Admin() {
                 </tr>
               </thead>
               <tbody>
-                {members.map(member => (
+                {members.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map(member => (
                   <tr key={member.id} className="border-b border-border/50 hover:bg-trust/10">
                     <td className="p-4">
                       <input 
@@ -513,13 +520,34 @@ export default function Admin() {
                 ))}
                 {members.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="p-8 text-center text-muted">No members found.</td>
+                    <td colSpan={7} className="p-8 text-center text-muted">No members found.</td>
                   </tr>
                 )}
               </tbody>
             </table>
           )}
         </div>
+        {members.length > itemsPerPage && (
+          <div className="flex justify-center items-center gap-4 mt-6">
+            <button
+              onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              className="px-4 py-2 border rounded hover:bg-gray-50 disabled:opacity-50"
+            >
+              Previous
+            </button>
+            <span className="text-sm">
+              Page {currentPage} of {Math.ceil(members.length / itemsPerPage)}
+            </span>
+            <button
+              onClick={() => setCurrentPage(p => Math.min(Math.ceil(members.length / itemsPerPage), p + 1))}
+              disabled={currentPage === Math.ceil(members.length / itemsPerPage)}
+              className="px-4 py-2 border rounded hover:bg-gray-50 disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
+        )}
         </>
         )}
 

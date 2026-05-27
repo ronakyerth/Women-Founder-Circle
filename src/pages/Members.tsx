@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Reveal, StaggerReveal } from '../components/shared/RevealOnScroll';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { ZONES, CATEGORIES } from '../lib/constants';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 // Generate some mock members
 const MOCK_MEMBERS = Array.from({ length: 12 }).map((_, i) => ({
@@ -25,6 +26,8 @@ type ApiMember = {
   image_url?: string;
 };
 
+const ITEMS_PER_PAGE = 50;
+
 const getDirectImageUrl = (url: string | undefined): string => {
   if (!url) return '';
   if (url.includes('drive.google.com')) {
@@ -43,11 +46,16 @@ const getDirectImageUrl = (url: string | undefined): string => {
 };
 
 export default function Members() {
-  useDocumentTitle('Member Directory');
+  useDocumentTitle({ 
+    title: 'Member Directory', 
+    description: 'Explore our diverse directory of verified women business owners, founders, and industry leaders.',
+    keywords: 'Member Directory, Women Founders, Verified Businesses, Business Owners, Network'
+  });
   const [searchTerm, setSearchTerm] = useState('');
   const [filterZone, setFilterZone] = useState('');
   const [filterCategory, setFilterCategory] = useState('');
   const [members, setMembers] = useState(MOCK_MEMBERS);
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     fetch('/api/members')
@@ -68,13 +76,45 @@ export default function Members() {
       .catch(console.error);
   }, []);
 
-  const filteredMembers = members.filter(m => {
+  const filteredMembers = useMemo(() => members.filter(m => {
     const matchesSearch = m.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
                           m.business.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesZone = filterZone ? m.zone === filterZone : true;
     const matchesCat = filterCategory ? m.category === filterCategory : true;
     return matchesSearch && matchesZone && matchesCat;
-  });
+  }), [members, searchTerm, filterZone, filterCategory]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, filterZone, filterCategory]);
+
+  const totalPages = Math.ceil(filteredMembers.length / ITEMS_PER_PAGE);
+  const currentMembers = filteredMembers.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+
+  const Pagination = () => {
+    if (totalPages <= 1) return null;
+    return (
+      <div className="flex justify-center items-center gap-2 py-8">
+        <button 
+          onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+          disabled={currentPage === 1}
+          className="p-2 rounded-full border border-border bg-white text-charcoal hover:bg-trust disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+        <span className="text-sm font-medium text-charcoal mx-4">
+          Page {currentPage} of {totalPages}
+        </span>
+        <button 
+          onClick={() => setCurrentPage(p => Math.max(1, Math.min(totalPages, p + 1)))}
+          disabled={currentPage === totalPages}
+          className="p-2 rounded-full border border-border bg-white text-charcoal hover:bg-trust disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
+      </div>
+    );
+  };
 
   return (
     <div className="pt-32 pb-24 bg-bg min-h-screen">
@@ -115,11 +155,13 @@ export default function Members() {
           </div>
         </Reveal>
 
+        <Pagination />
+
         {/* Directory Grid */}
         <StaggerReveal className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {filteredMembers.map((member) => (
-            <div key={member.id} className="bg-white rounded-2xl border border-border overflow-hidden hover:border-gold transition-colors hover:scale-[1.02] transform duration-300">
-              <div className="aspect-square bg-trust relative p-4 overflow-hidden">
+          {currentMembers.map((member) => (
+            <div key={member.id} className="bg-white rounded-2xl border border-border overflow-hidden hover:border-gold transition-colors hover:scale-[1.02] transform duration-300 flex flex-col h-full">
+              <div className="aspect-square bg-trust relative p-4 overflow-hidden shrink-0">
                  {member.imageUrl && (
                    <img 
                      src={member.imageUrl} 
@@ -132,24 +174,26 @@ export default function Members() {
                    ✓ Verified
                  </div>
               </div>
-              <div className="p-6">
+              <div className="p-6 flex-grow flex flex-col">
                 <h3 className="font-serif text-xl text-primary mb-1">{member.name}</h3>
-                <p className="text-charcoal font-medium text-sm mb-3">{member.business}</p>
+                <p className="text-charcoal font-medium text-sm mb-4 line-clamp-2">{member.business}</p>
                 
-                <div className="space-y-1">
-                  <p className="text-xs text-muted flex justify-between">
-                    <span>Category:</span>
-                    <span className="text-charcoal font-medium">{member.category}</span>
+                <div className="space-y-2 mt-auto">
+                  <p className="text-xs text-muted flex justify-between items-start gap-2">
+                    <span className="shrink-0">Category:</span>
+                    <span className="text-charcoal font-medium text-right break-words">{member.category}</span>
                   </p>
-                  <p className="text-xs text-muted flex justify-between">
-                    <span>Zone:</span>
-                    <span className="text-charcoal font-medium">{member.zone}</span>
+                  <p className="text-xs text-muted flex justify-between items-start gap-2">
+                    <span className="shrink-0">Zone:</span>
+                    <span className="text-charcoal font-medium text-right truncate">{member.zone}</span>
                   </p>
                 </div>
               </div>
             </div>
           ))}
         </StaggerReveal>
+
+        <Pagination />
 
         {filteredMembers.length === 0 && (
           <div className="text-center py-20 bg-white rounded-3xl border border-border">

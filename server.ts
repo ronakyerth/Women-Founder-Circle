@@ -178,7 +178,7 @@ app.get("/api/members", async (req, res) => {
     const result = await pool.query(
       `SELECT id, business_name, founder_name, category, subcategory, zone, website, social_link, image_url 
        FROM applications 
-       WHERE payment_status = 'paid' 
+       WHERE payment_status ILIKE 'paid' 
        ORDER BY created_at DESC`
     );
     res.json(result.rows);
@@ -195,7 +195,7 @@ app.get("/api/zones/:name/members", async (req, res) => {
     const result = await pool.query(
       `SELECT id, category 
        FROM applications 
-       WHERE payment_status = 'paid' AND zone = $1`,
+       WHERE payment_status ILIKE 'paid' AND zone = $1`,
        [zoneName]
     );
     res.json(result.rows);
@@ -211,7 +211,7 @@ app.get("/api/zones/stats", async (req, res) => {
     const result = await pool.query(
       `SELECT zone, COUNT(id) as count 
        FROM applications 
-       WHERE payment_status = 'paid' 
+       WHERE payment_status ILIKE 'paid' 
        GROUP BY zone`
     );
     res.json(result.rows);
@@ -295,7 +295,7 @@ app.post("/api/admin/members/bulk", async (req, res) => {
     for (const data of members) {
       // Find existing member by email or business_name
       const existing = await pool.query(
-        `SELECT id FROM applications WHERE (email != '' AND email = $1) OR (business_name != '' AND business_name = $2) LIMIT 1`,
+        `SELECT id FROM applications WHERE (email != '' AND LOWER(email) = LOWER($1)) OR (business_name != '' AND LOWER(business_name) = LOWER($2)) LIMIT 1`,
         [data.email || 'N/A', data.business_name || 'N/A']
       );
 

@@ -4,7 +4,11 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
 export default function Membership() {
-  useDocumentTitle('Membership');
+  useDocumentTitle({ 
+    title: 'Membership', 
+    description: 'Discover the benefits of Women Founder Circle membership, tailored business resources, and application process.',
+    keywords: 'Membership, Apply, WFC Membership, Women Entrepreneurs Network'
+  });
   return (
     <div className="pt-32 pb-24 bg-bg min-h-screen font-sans text-charcoal">
       <div className="max-w-7xl mx-auto px-6">

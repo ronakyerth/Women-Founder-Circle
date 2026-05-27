@@ -55,7 +55,11 @@ const STEPS = [
 ];
 
 export default function Apply() {
-  useDocumentTitle('Apply for Membership');
+  useDocumentTitle({ 
+    title: 'Apply for Membership', 
+    description: 'Apply to join Women Founder Circle and gain access to an exclusive network of women entrepreneurs in Bangalore and across India.',
+    keywords: 'Apply, Membership, Women Founders Circle, Bangalore Women Entrepreneurs'
+  });
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();

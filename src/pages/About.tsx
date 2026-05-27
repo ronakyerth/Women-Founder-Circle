@@ -2,7 +2,11 @@ import { Reveal, StaggerReveal } from '../components/shared/RevealOnScroll';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export default function About() {
-  useDocumentTitle('About Us');
+  useDocumentTitle({ 
+    title: 'About Us', 
+    description: 'Learn about Women Founder Circle, our mission to empower female leadership, build lasting partnerships, and create economic opportunities.',
+    keywords: 'About WFC, Women Founder Circle, Female Leadership, Women Empowerment, Impact'
+  });
   return (
     <div className="pt-24 pb-24 bg-bg min-h-screen">
       <div className="max-w-6xl mx-auto px-6">

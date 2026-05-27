@@ -58,7 +58,11 @@ const FAQS = [
 ];
 
 export default function Home() {
-  useDocumentTitle('');
+  useDocumentTitle({ 
+    title: '', 
+    description: 'Join Women Founder Circle, a premier network for women entrepreneurs scaling their businesses to the next level.',
+    keywords: 'Women Founders, Women Entrepreneurs, Business Network, Startup, Founders Circle, Women in Business'
+  });
   const { scrollY } = useScroll();
   const parallaxY1 = useTransform(scrollY, [0, 1000], [0, -100]);
   const parallaxY2 = useTransform(scrollY, [0, 1000], [0, -50]);

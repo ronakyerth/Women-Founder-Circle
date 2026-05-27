@@ -248,7 +248,15 @@ export default function Apply() {
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
             >
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+              <form onSubmit={handleSubmit(onSubmit, (errs) => {
+                console.log("Validation Errors: ", errs);
+                const errorMessages = Object.values(errs).map(e => e?.message).filter(Boolean);
+                if (errorMessages.length > 0) {
+                  alert("Please check your inputs:\n" + errorMessages.join('\n'));
+                } else {
+                  alert("Please ensure all required fields are filled.");
+                }
+              })} className="space-y-6">
                 
                 {/* STEP 1: Identity */}
                 {step === 1 && (

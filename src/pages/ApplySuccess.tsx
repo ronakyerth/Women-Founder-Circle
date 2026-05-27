@@ -83,8 +83,11 @@ export default function ApplySuccess() {
            transition={{ duration: 0.6, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
            className="flex flex-col sm:flex-row items-center justify-center gap-4"
         >
+          <a href="https://wa.me/919767872516?text=Hi%20Swati%2C%20I%20have%20successfully%20paid%20and%20completed%20my%20Women%20Founders%20Circle%20membership%20application!" target="_blank" rel="noopener noreferrer">
+            <MagneticButton variant="primary">Share to WhatsApp (Swati)</MagneticButton>
+          </a>
           <Link to="/">
-            <MagneticButton variant="primary">Return to Home</MagneticButton>
+            <MagneticButton variant="outline">Return to Home</MagneticButton>
           </Link>
           <Link to="/members">
             <MagneticButton variant="outline">View Directory</MagneticButton>

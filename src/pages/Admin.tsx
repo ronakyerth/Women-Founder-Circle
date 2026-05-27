@@ -200,7 +200,7 @@ export default function Admin() {
     Papa.parse(file, {
       header: true,
       skipEmptyLines: true,
-      transformHeader: (header) => header.toLowerCase().trim(),
+      transformHeader: (header) => header.toLowerCase().trim().replace(/\\s+/g, '_'),
       complete: async (results) => {
         if (results.errors.length) {
           console.error("CSV Parse Errors:", results.errors);
@@ -398,9 +398,9 @@ export default function Admin() {
                 </select>
               </div>
               
-              <div>
-                <label className="block text-xs text-muted mb-1">Image URL</label>
-                <input type="url" value={editingMember.image_url || ''} onChange={e => setEditingMember({...editingMember, image_url: e.target.value})} className="w-full border p-2 rounded" placeholder="https://" />
+              <div className="md:col-span-2">
+                <label className="block text-xs text-muted mb-1">Image URL or Base64 (Upload from Apply form uses Base64)</label>
+                <textarea rows={2} value={editingMember.image_url || ''} onChange={e => setEditingMember({...editingMember, image_url: e.target.value})} className="w-full border p-2 rounded" placeholder="https:// or data:image/..." />
               </div>
               
               <div className="md:col-span-2 flex justify-end gap-3 mt-4">

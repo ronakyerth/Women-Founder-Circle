@@ -14,7 +14,7 @@ const formSchema = z.object({
   founderName: z.string().min(1, 'Founder name is required'),
   whatsapp: z.string().min(10, 'Valid WhatsApp number required'),
   email: z.string().email('Invalid email address'),
-  imageUrl: z.string().url('Must be a valid URL'),
+  imageUrl: z.string().min(1, 'Please upload a photo'),
   address: z.string().min(1, 'Address is required'),
   socialLink: z.string().url('Must be a valid URL'),
   website: z.string().optional(),
@@ -71,7 +71,7 @@ export default function Apply() {
       });
   }, []);
 
-  const { register, handleSubmit, watch, trigger, formState: { errors } } = useReactHookForm<FormData>({
+  const { register, handleSubmit, watch, trigger, setValue, formState: { errors } } = useReactHookForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       hasGst: 'no',
@@ -285,7 +285,26 @@ export default function Apply() {
                         <label className="block text-sm font-medium text-primary mb-1">
                           Upload your Pic of the seller <span className="text-coral text-xs ml-1">(strictly no brand logos, need to have personal pic)</span> *
                         </label>
-                        <input type="url" placeholder="Enter Image URL (https://...)" {...register('imageUrl')} className="w-full px-4 py-3 rounded-lg border border-border focus:border-gold outline-none transition-colors bg-white" />
+                        <input 
+                          type="file" 
+                          accept="image/*"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              const reader = new FileReader();
+                              reader.onloadend = () => {
+                                setValue('imageUrl', reader.result as string, { shouldValidate: true });
+                              };
+                              reader.readAsDataURL(file);
+                            }
+                          }}
+                          className="w-full px-4 py-3 rounded-lg border border-border focus:border-gold outline-none transition-colors bg-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-charcoal" 
+                        />
+                        {watch('imageUrl') && watch('imageUrl').startsWith('data:image') && (
+                          <div className="mt-2 w-24 h-24 rounded overflow-hidden border border-border">
+                            <img src={watch('imageUrl')} alt="Preview" className="w-full h-full object-cover" />
+                          </div>
+                        )}
                         {errors.imageUrl && <p className="text-xs text-coral mt-1">{errors.imageUrl.message}</p>}
                       </div>
 

@@ -39,6 +39,7 @@ async function initializeDB() {
       );
       ALTER TABLE applications ADD COLUMN IF NOT EXISTS image_url VARCHAR(1000);
       ALTER TABLE applications ADD COLUMN IF NOT EXISTS subcategory VARCHAR(255);
+      ALTER TABLE applications ALTER COLUMN image_url TYPE TEXT;
     `);
     console.log("DB schema synchronized");
   } catch (err) {
@@ -175,7 +176,7 @@ app.get("/api/members", async (req, res) => {
   try {
     if (!pool) return res.json([]);
     const result = await pool.query(
-      `SELECT id, business_name, founder_name, category, subcategory, zone, website, social_link 
+      `SELECT id, business_name, founder_name, category, subcategory, zone, website, social_link, image_url 
        FROM applications 
        WHERE payment_status = 'paid' 
        ORDER BY created_at DESC`

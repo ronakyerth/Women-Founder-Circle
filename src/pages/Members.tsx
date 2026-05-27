@@ -9,7 +9,8 @@ const MOCK_MEMBERS = Array.from({ length: 12 }).map((_, i) => ({
   business: `Business Name ${i + 1}`,
   category: CATEGORIES[i % CATEGORIES.length],
   zone: ZONES[i % ZONES.length].name,
-  verified: true
+  verified: true,
+  imageUrl: ''
 }));
 
 type ApiMember = {
@@ -20,6 +21,23 @@ type ApiMember = {
   zone: string;
   website?: string;
   social_link?: string;
+  image_url?: string;
+};
+
+const getDirectImageUrl = (url: string | undefined): string => {
+  if (!url) return '';
+  if (url.includes('drive.google.com')) {
+    let id = '';
+    if (url.includes('/d/')) {
+      id = url.split('/d/')[1]?.split('/')[0];
+    } else if (url.includes('id=')) {
+      id = url.split('id=')[1]?.split('&')[0];
+    }
+    if (id) {
+      return `https://drive.google.com/uc?export=view&id=${id}`;
+    }
+  }
+  return url;
 };
 
 export default function Members() {
@@ -39,7 +57,8 @@ export default function Members() {
             business: m.business_name,
             category: m.category,
             zone: m.zone,
-            verified: true
+            verified: true,
+            imageUrl: getDirectImageUrl(m.image_url)
           })));
         }
       })
@@ -97,11 +116,10 @@ export default function Members() {
         <StaggerReveal className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {filteredMembers.map((member) => (
             <div key={member.id} className="bg-white rounded-2xl border border-border overflow-hidden hover:border-gold transition-colors hover:scale-[1.02] transform duration-300">
-              <div className="aspect-square bg-trust relative p-4">
+              <div className="aspect-square bg-trust relative p-4 bg-cover bg-center" style={member.imageUrl ? { backgroundImage: `url(${member.imageUrl})` } : {}}>
                  <div className="absolute top-4 right-4 bg-white/80 backdrop-blur-sm text-gold px-2 py-1 rounded text-[10px] font-bold uppercase tracking-widest shadow-sm flex items-center gap-1">
                    ✓ Verified
                  </div>
-                 {/* Photo Placeholder */}
               </div>
               <div className="p-6">
                 <h3 className="font-serif text-xl text-primary mb-1">{member.name}</h3>

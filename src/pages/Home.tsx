@@ -14,6 +14,23 @@ type ApiMember = {
   zone: string;
   website?: string;
   social_link?: string;
+  image_url?: string;
+};
+
+const getDirectImageUrl = (url: string | undefined): string => {
+  if (!url) return '';
+  if (url.includes('drive.google.com')) {
+    let id = '';
+    if (url.includes('/d/')) {
+      id = url.split('/d/')[1]?.split('/')[0];
+    } else if (url.includes('id=')) {
+      id = url.split('id=')[1]?.split('&')[0];
+    }
+    if (id) {
+      return `https://drive.google.com/uc?export=view&id=${id}`;
+    }
+  }
+  return url;
 };
 
 const TIMELINE = [
@@ -665,13 +682,14 @@ export default function Home() {
             {members.length > 0 ? (
               members.slice(0, 8).map((member, i) => (
                 <Reveal key={member.id} delay={i * 0.05}>
-                  <div className="aspect-square bg-trust rounded-2xl p-6 flex flex-col justify-end text-left relative overflow-hidden group">
+                  <div className="aspect-square bg-trust rounded-2xl p-6 flex flex-col justify-end text-left relative overflow-hidden group bg-cover bg-center" style={member.image_url ? { backgroundImage: `url(${getDirectImageUrl(member.image_url)})` } : {}}>
                     <div className="absolute inset-0 bg-primary/5 group-hover:bg-primary/10 transition-colors" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80" />
                     <div className="absolute top-4 right-4 w-6 h-6 bg-gold rounded-full flex items-center justify-center text-[10px]">✓</div>
-                    <div className="relative z-10">
-                      <h4 className="font-serif text-lg text-primary">{member.founder_name}</h4>
-                      <p className="text-xs text-muted mb-1">{member.business_name}</p>
-                      <p className="text-[10px] text-charcoal/70 uppercase tracking-widest">{member.category}</p>
+                    <div className="relative z-10 text-white">
+                      <h4 className="font-serif text-lg text-white">{member.founder_name}</h4>
+                      <p className="text-xs text-white/90 mb-1">{member.business_name}</p>
+                      <p className="text-[10px] text-white/70 uppercase tracking-widest">{member.category}</p>
                     </div>
                   </div>
                 </Reveal>

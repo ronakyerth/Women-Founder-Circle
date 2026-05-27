@@ -27,7 +27,8 @@ const getDirectImageUrl = (url: string | undefined): string => {
       id = url.split('id=')[1]?.split('&')[0];
     }
     if (id) {
-      return `https://drive.google.com/uc?export=view&id=${id}`;
+      // Use thumbnail endpoint which works better for embedded images from Drive
+      return `https://drive.google.com/thumbnail?id=${id}&sz=w800`;
     }
   }
   return url;
@@ -682,10 +683,18 @@ export default function Home() {
             {members.length > 0 ? (
               members.slice(0, 8).map((member, i) => (
                 <Reveal key={member.id} delay={i * 0.05}>
-                  <div className="aspect-square bg-trust rounded-2xl p-6 flex flex-col justify-end text-left relative overflow-hidden group bg-cover bg-center" style={member.image_url ? { backgroundImage: `url(${getDirectImageUrl(member.image_url)})` } : {}}>
-                    <div className="absolute inset-0 bg-primary/5 group-hover:bg-primary/10 transition-colors" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80" />
-                    <div className="absolute top-4 right-4 w-6 h-6 bg-gold rounded-full flex items-center justify-center text-[10px]">✓</div>
+                  <div className="aspect-square bg-trust rounded-2xl p-6 flex flex-col justify-end text-left relative overflow-hidden group">
+                    {member.image_url && (
+                      <img 
+                        src={getDirectImageUrl(member.image_url)} 
+                        alt={member.founder_name} 
+                        referrerPolicy="no-referrer" 
+                        className="absolute inset-0 w-full h-full object-cover z-0"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-primary/5 group-hover:bg-primary/10 transition-colors z-0" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 z-0" />
+                    <div className="absolute top-4 right-4 w-6 h-6 bg-gold rounded-full flex items-center justify-center text-[10px] z-10">✓</div>
                     <div className="relative z-10 text-white">
                       <h4 className="font-serif text-lg text-white">{member.founder_name}</h4>
                       <p className="text-xs text-white/90 mb-1">{member.business_name}</p>

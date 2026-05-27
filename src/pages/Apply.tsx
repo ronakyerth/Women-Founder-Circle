@@ -111,13 +111,26 @@ export default function Apply() {
         body: JSON.stringify(data),
       });
       
-      const result = await response.json();
+      const text = await response.text();
+      let result;
+      try {
+        result = JSON.parse(text);
+      } catch (err) {
+        console.error("API response was not JSON:", text);
+        alert('Server Error Details: ' + text.substring(0, 100)); // Show some of the raw error
+        throw new Error('API returned invalid JSON: ' + text.substring(0, 50));
+      }
       
       if (!result.success) {
         throw new Error(result.error || 'Failed to register application');
       }
 
-      if (result.order && result.razorpayKeyId) {
+      if (result.order) {
+        const rzpKey = import.meta.env.VITE_RAZORPAY_KEY_ID || result.razorpayKeyId;
+        if (!rzpKey) {
+          throw new Error('Razorpay Key ID is missing');
+        }
+        
         // Load razorpay script
         const loadScript = () => new Promise((resolve) => {
           const script = document.createElement('script');
@@ -133,7 +146,7 @@ export default function Apply() {
         }
 
         const options = {
-          key: result.razorpayKeyId,
+          key: rzpKey,
           amount: result.order.amount,
           currency: result.order.currency,
           name: 'Women Founders Circle',
@@ -302,14 +315,22 @@ export default function Apply() {
                         <input 
                           type="file" 
                           accept="image/*"
-                          onChange={(e) => {
+                          onChange={async (e) => {
                             const file = e.target.files?.[0];
                             if (file) {
-                              const reader = new FileReader();
-                              reader.onloadend = () => {
-                                setValue('imageUrl', reader.result as string, { shouldValidate: true });
-                              };
-                              reader.readAsDataURL(file);
+                              // Compress image before creating base64
+                              const img = new Image();
+                              img.src = URL.createObjectURL(file);
+                              await new Promise((resolve) => (img.onload = resolve));
+                              const canvas = document.createElement('canvas');
+                              const MAX_WIDTH = 800;
+                              const scaleSize = MAX_WIDTH / img.width;
+                              canvas.width = MAX_WIDTH;
+                              canvas.height = img.height * scaleSize;
+                              const ctx = canvas.getContext('2d');
+                              ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+                              const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+                              setValue('imageUrl', compressedBase64, { shouldValidate: true });
                             }
                           }}
                           className="w-full px-4 py-3 rounded-lg border border-border focus:border-gold outline-none transition-colors bg-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-charcoal" 

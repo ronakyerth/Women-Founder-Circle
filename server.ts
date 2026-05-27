@@ -12,7 +12,8 @@ dotenv.config();
 const app = express();
 const PORT = 3000;
 
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 // Initialize PostgreSQL pool
 const pool = process.env.DATABASE_URL 
@@ -49,13 +50,12 @@ async function initializeDB() {
 initializeDB();
 
 // Initialize Razorpay
-const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || "rzp_live_SuJzjl2FxlrA0B";
-const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || "XvPWxobmbZdapC7LujYHwot5";
-
-const razorpay = new Razorpay({
-  key_id: RAZORPAY_KEY_ID,
-  key_secret: RAZORPAY_KEY_SECRET,
-});
+const razorpay = (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET)
+  ? new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID,
+      key_secret: process.env.RAZORPAY_KEY_SECRET,
+    })
+  : null;
 
 // Ensure database table exists if connected
 if (pool) {
@@ -132,7 +132,7 @@ app.post("/api/register", async (req, res) => {
       success: true,
       order: order,
       applicationId: applicationId,
-      razorpayKeyId: RAZORPAY_KEY_ID
+      razorpayKeyId: process.env.RAZORPAY_KEY_ID || null
     });
   } catch (error: any) {
     console.error("Register Error:", error);
@@ -144,14 +144,14 @@ app.post("/api/verify-payment", async (req, res) => {
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, applicationId } = req.body;
     
-    if (!RAZORPAY_KEY_SECRET) {
+    if (!process.env.RAZORPAY_KEY_SECRET) {
       return res.status(500).json({ success: false, error: "Razorpay secret missing" });
     }
 
     // Verify signature
     const text = razorpay_order_id + "|" + razorpay_payment_id;
     const expectedSignature = crypto
-      .createHmac("sha256", RAZORPAY_KEY_SECRET)
+      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
       .update(text.toString())
       .digest("hex");
 

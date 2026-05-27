@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Reveal, StaggerReveal } from '../components/shared/RevealOnScroll';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { ZONES, CATEGORIES } from '../lib/constants';
 
 // Generate some mock members
@@ -34,14 +35,15 @@ const getDirectImageUrl = (url: string | undefined): string => {
       id = url.split('id=')[1]?.split('&')[0];
     }
     if (id) {
-      // Use thumbnail endpoint which works better for embedded images from Drive
-      return `https://drive.google.com/thumbnail?id=${id}&sz=w800`;
+      // Use lh3.googleusercontent.com directly to bypass Drive redirects and CORS/CORP issues
+      return `https://lh3.googleusercontent.com/d/${id}=w800`;
     }
   }
   return url;
 };
 
 export default function Members() {
+  useDocumentTitle('Member Directory');
   const [searchTerm, setSearchTerm] = useState('');
   const [filterZone, setFilterZone] = useState('');
   const [filterCategory, setFilterCategory] = useState('');

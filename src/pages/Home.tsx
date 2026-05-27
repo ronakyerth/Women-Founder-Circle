@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform, AnimatePresence } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import MagneticButton from '../components/shared/MagneticButton';
 import { Reveal, StaggerReveal } from '../components/shared/RevealOnScroll';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { ZONES } from '../lib/constants';
 
 type ApiMember = {
@@ -27,8 +28,8 @@ const getDirectImageUrl = (url: string | undefined): string => {
       id = url.split('id=')[1]?.split('&')[0];
     }
     if (id) {
-      // Use thumbnail endpoint which works better for embedded images from Drive
-      return `https://drive.google.com/thumbnail?id=${id}&sz=w800`;
+      // Use lh3.googleusercontent.com directly to bypass Drive redirects and CORS/CORP issues
+      return `https://lh3.googleusercontent.com/d/${id}=w800`;
     }
   }
   return url;
@@ -57,6 +58,7 @@ const FAQS = [
 ];
 
 export default function Home() {
+  useDocumentTitle('');
   const { scrollY } = useScroll();
   const parallaxY1 = useTransform(scrollY, [0, 1000], [0, -100]);
   const parallaxY2 = useTransform(scrollY, [0, 1000], [0, -50]);

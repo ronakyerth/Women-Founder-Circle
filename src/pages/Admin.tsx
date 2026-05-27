@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { CATEGORIES, ZONES } from '../lib/constants';
 import Papa from 'papaparse';
 
@@ -18,6 +19,7 @@ type Member = {
 };
 
 export default function Admin() {
+  useDocumentTitle('Admin Dashboard');
   const [token, setToken] = useState(localStorage.getItem('admin_token') || '');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -29,6 +31,7 @@ export default function Admin() {
   const [loading, setLoading] = useState(false);
   const [editingMember, setEditingMember] = useState<Partial<Member> | null>(null);
   const [isAdding, setIsAdding] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const categoriesFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -109,6 +112,40 @@ export default function Admin() {
         fetchCategories();
       } else {
         alert('Failed to delete category.');
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const toggleSelectMember = (id: number) => {
+    setSelectedIds(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.length === members.length && members.length > 0) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(members.map(m => m.id!));
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (!confirm(`Are you sure you want to delete ${selectedIds.length} members?`)) return;
+    try {
+      const res = await fetch('/api/admin/members/bulk-delete', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}` 
+        },
+        body: JSON.stringify({ ids: selectedIds })
+      });
+      if (res.ok) {
+        setSelectedIds([]);
+        fetchMembers();
+      } else {
+        alert('Failed to delete members.');
       }
     } catch (err) {
       console.error(err);
@@ -346,6 +383,13 @@ export default function Admin() {
               <button onClick={() => { setIsAdding(true); setEditingMember({}); }} className="px-4 py-2 bg-gold text-primary rounded-lg text-sm font-bold hover:bg-[#E6B762] transition-colors">Add Member</button>
             </div>
 
+            {selectedIds.length > 0 && (
+              <div className="bg-coral/10 border border-coral/20 rounded-xl p-4 mb-4 flex justify-between items-center transition-all">
+                <span className="text-sm font-medium text-coral">{selectedIds.length} members selected</span>
+                <button onClick={handleBulkDelete} className="px-4 py-2 bg-coral text-white rounded-lg text-sm font-bold hover:bg-red-600 transition-colors">Delete Selected</button>
+              </div>
+            )}
+
         {editingMember ? (
           <div className="bg-white p-6 rounded-2xl border border-border mb-8">
             <h2 className="font-serif text-2xl mb-6">{isAdding ? 'Add Member' : 'Edit Member'}</h2>
@@ -418,6 +462,14 @@ export default function Admin() {
             <table className="w-full text-left text-sm">
               <thead className="bg-trust text-charcoal border-b border-border">
                 <tr>
+                  <th className="p-4 w-12">
+                    <input 
+                      type="checkbox" 
+                      onChange={toggleSelectAll} 
+                      checked={members.length > 0 && selectedIds.length === members.length}
+                      className="w-4 h-4 accent-gold cursor-pointer rounded"
+                    />
+                  </th>
                   <th className="p-4 font-bold">Name</th>
                   <th className="p-4 font-bold">Business</th>
                   <th className="p-4 font-bold">Contact</th>
@@ -429,6 +481,14 @@ export default function Admin() {
               <tbody>
                 {members.map(member => (
                   <tr key={member.id} className="border-b border-border/50 hover:bg-trust/10">
+                    <td className="p-4">
+                      <input 
+                        type="checkbox" 
+                        checked={selectedIds.includes(member.id!)}
+                        onChange={() => toggleSelectMember(member.id!)}
+                        className="w-4 h-4 accent-gold cursor-pointer rounded"
+                      />
+                    </td>
                     <td className="p-4 font-medium">{member.founder_name}</td>
                     <td className="p-4">{member.business_name}</td>
                     <td className="p-4">

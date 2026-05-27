@@ -5,6 +5,7 @@ import { Check, ChevronRight } from 'lucide-react';
 import { z } from 'zod';
 import { useForm as useReactHookForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import MagneticButton from '../components/shared/MagneticButton';
 import { ZONES, CATEGORIES } from '../lib/constants';
 
@@ -54,6 +55,7 @@ const STEPS = [
 ];
 
 export default function Apply() {
+  useDocumentTitle('Apply for Membership');
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();

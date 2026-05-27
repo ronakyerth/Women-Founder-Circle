@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Nav from './components/shared/Nav';
 import Footer from './components/shared/Footer';
+import ScrollToTop from './components/ScrollToTop';
 import Home from './pages/Home';
 import About from './pages/About';
 import Apply from './pages/Apply';
@@ -22,6 +23,7 @@ const Placeholder = ({ title }: { title: string }) => (
 function App() {
   return (
     <Router>
+      <ScrollToTop />
       <div className="min-h-screen flex flex-col bg-bg font-sans text-charcoal selection:bg-gold selection:text-primary">
         <Nav />
         <main className="flex-grow">

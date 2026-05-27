@@ -291,29 +291,84 @@ app.post("/api/admin/members/bulk", async (req, res) => {
 
     let successCount = 0;
     
-    // We do sequential inserts to make it simpler, we could use a single bulk insert but this is safer with varying fields
+    // We do sequential inserts/updates
     for (const data of members) {
-      await pool.query(
-        `INSERT INTO applications (
-          business_name, founder_name, whatsapp, email, address, social_link, website,
-          zone, area, pincode, category, subcategory, description, nature, has_gst, gst_number,
-          ticket_size, unique_pitch, want_to_lead, lead_reason, goals, can_dedicate_time,
-          payment_status, image_url
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24)`,
-        [
-          data.business_name || '', data.founder_name || '', data.whatsapp || '', data.email || '', data.address || '',
-          data.social_link || '', data.website || '', data.zone || '', data.area || '', data.pincode || '',
-          data.category || '', data.subcategory || null, data.description || '', data.nature || '', data.has_gst || 'no', data.gst_number || '',
-          data.ticket_size || '', data.unique_pitch || '', data.want_to_lead || 'no', data.lead_reason || '', data.goals || '',
-          data.can_dedicate_time || '', data.payment_status || 'paid', data.image_url || null
-        ]
+      // Find existing member by email or business_name
+      const existing = await pool.query(
+        `SELECT id FROM applications WHERE (email != '' AND email = $1) OR (business_name != '' AND business_name = $2) LIMIT 1`,
+        [data.email || 'N/A', data.business_name || 'N/A']
       );
+
+      if (existing.rows.length > 0) {
+        // Update existing member
+        const id = existing.rows[0].id;
+        await pool.query(
+          `UPDATE applications SET 
+            founder_name = COALESCE(NULLIF($1, ''), founder_name),
+            whatsapp = COALESCE(NULLIF($2, ''), whatsapp),
+            address = COALESCE(NULLIF($3, ''), address),
+            social_link = COALESCE(NULLIF($4, ''), social_link),
+            website = COALESCE(NULLIF($5, ''), website),
+            zone = COALESCE(NULLIF($6, ''), zone),
+            area = COALESCE(NULLIF($7, ''), area),
+            pincode = COALESCE(NULLIF($8, ''), pincode),
+            category = COALESCE(NULLIF($9, ''), category),
+            subcategory = COALESCE($10, subcategory),
+            image_url = COALESCE(NULLIF($11, ''), image_url),
+            payment_status = COALESCE(NULLIF($12, ''), payment_status)
+           WHERE id = $13`,
+          [
+            data.founder_name || '', data.whatsapp || '', data.address || '', 
+            data.social_link || '', data.website || '', data.zone || '', 
+            data.area || '', data.pincode || '', data.category || '', 
+            data.subcategory || null, data.image_url || null, data.payment_status || 'paid', id
+          ]
+        );
+      } else {
+        // Insert new member
+        await pool.query(
+          `INSERT INTO applications (
+            business_name, founder_name, whatsapp, email, address, social_link, website,
+            zone, area, pincode, category, subcategory, description, nature, has_gst, gst_number,
+            ticket_size, unique_pitch, want_to_lead, lead_reason, goals, can_dedicate_time,
+            payment_status, image_url
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24)`,
+          [
+            data.business_name || '', data.founder_name || '', data.whatsapp || '', data.email || '', data.address || '',
+            data.social_link || '', data.website || '', data.zone || '', data.area || '', data.pincode || '',
+            data.category || '', data.subcategory || null, data.description || '', data.nature || '', data.has_gst || 'no', data.gst_number || '',
+            data.ticket_size || '', data.unique_pitch || '', data.want_to_lead || 'no', data.lead_reason || '', data.goals || '',
+            data.can_dedicate_time || '', data.payment_status || 'paid', data.image_url || null
+          ]
+        );
+      }
       successCount++;
     }
 
     res.json({ success: true, count: successCount });
   } catch (error: any) {
-    console.error("Bulk Insert Error:", error);
+    console.error("Bulk Insert/Update Error:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post("/api/admin/members/bulk-delete", async (req, res) => {
+  try {
+    if (req.headers.authorization !== `Bearer ${ADMIN_TOKEN}`) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    if (!pool) return res.status(500).json({ error: "DB not connected" });
+    
+    const { ids } = req.body;
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ error: "No ids provided" });
+    }
+
+    // Ensure we are passing integer array
+    await pool.query('DELETE FROM applications WHERE id = ANY($1::int[])', [ids]);
+    res.json({ success: true });
+  } catch (error: any) {
+    console.error("Bulk Delete Error:", error);
     res.status(500).json({ error: error.message });
   }
 });

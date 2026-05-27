@@ -1,8 +1,10 @@
 import { Reveal } from '../components/shared/RevealOnScroll';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
 export default function Membership() {
+  useDocumentTitle('Membership');
   return (
     <div className="pt-32 pb-24 bg-bg min-h-screen font-sans text-charcoal">
       <div className="max-w-7xl mx-auto px-6">

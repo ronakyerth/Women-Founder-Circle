@@ -1,6 +1,8 @@
 import { Reveal, StaggerReveal } from '../components/shared/RevealOnScroll';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export default function About() {
+  useDocumentTitle('About Us');
   return (
     <div className="pt-24 pb-24 bg-bg min-h-screen">
       <div className="max-w-6xl mx-auto px-6">

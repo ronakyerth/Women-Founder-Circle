@@ -54,8 +54,9 @@ export default function Members() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterZone, setFilterZone] = useState('');
   const [filterCategory, setFilterCategory] = useState('');
-  const [members, setMembers] = useState(MOCK_MEMBERS);
+  const [members, setMembers] = useState<any[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     fetch('/api/members')
@@ -73,7 +74,8 @@ export default function Members() {
           })));
         }
       })
-      .catch(console.error);
+      .catch(console.error)
+      .finally(() => setIsLoading(false));
   }, []);
 
   const filteredMembers = useMemo(() => members.filter(m => {
@@ -215,9 +217,15 @@ export default function Members() {
 
         <Pagination />
 
-        {filteredMembers.length === 0 && (
+        {!isLoading && filteredMembers.length === 0 && (
           <div className="text-center py-20 bg-white rounded-3xl border border-border">
             <p className="text-muted">No members found matching your search.</p>
+          </div>
+        )}
+        
+        {isLoading && (
+          <div className="flex justify-center items-center py-20">
+             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gold"></div>
           </div>
         )}
       </div>

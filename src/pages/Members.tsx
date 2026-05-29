@@ -48,9 +48,19 @@ export default function Members() {
   const [filterCategory, setFilterCategory] = useState('');
   const [filterSubCategory, setFilterSubCategory] = useState('');
   const [members, setMembers] = useState<any[]>([]);
+  const [apiCategories, setApiCategories] = useState<{name: string, subcategories: string[]}[] | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [errorData, setErrorData] = useState('');
+
+  useEffect(() => {
+    fetch('/api/categories')
+      .then(r => r.json())
+      .then(d => {
+        if (Array.isArray(d)) setApiCategories(d);
+      })
+      .catch(console.error);
+  }, []);
 
   useEffect(() => {
     fetch('/api/members')
@@ -68,9 +78,9 @@ export default function Members() {
                 id: m.id,
                 name: m.founder_name || 'Unknown',
                 business: m.business_name || 'Unknown Business',
-                category: m.category || 'Other',
+                category: m.category || '',
                 subcategory: m.subcategory || m.sub_category || '',
-                zone: m.zone || 'Other',
+                zone: m.zone || '',
                 verified: true,
                 imageUrl: getDirectImageUrl(m.image_url)
               });
@@ -89,6 +99,15 @@ export default function Members() {
   }, []);
 
   const { categories, subcategories } = useMemo(() => {
+    if (apiCategories && apiCategories.length > 0) {
+       const selectedCatObj = apiCategories.find(c => c.name === filterCategory);
+       return {
+         categories: apiCategories.map(c => c.name),
+         subcategories: selectedCatObj ? selectedCatObj.subcategories : []
+       };
+    }
+    
+    // Fallback logic
     const catsAndSubs = new Map<string, Set<string>>();
     members.forEach(m => {
       const cat = typeof m.category === 'string' ? m.category : '';
@@ -98,18 +117,22 @@ export default function Members() {
         if (sub) catsAndSubs.get(cat)!.add(sub);
       }
     });
-    
-    // Convert to sorted arrays
+
     return {
       categories: Array.from(catsAndSubs.keys()).sort(),
       subcategories: filterCategory && catsAndSubs.has(filterCategory)
         ? Array.from(catsAndSubs.get(filterCategory)!).sort()
         : []
     };
-  }, [members, filterCategory]);
+  }, [members, filterCategory, apiCategories]);
 
   const filteredMembers = useMemo(() => {
     if (!Array.isArray(members)) return [];
+    
+    if (!searchTerm && !filterZone && !filterCategory && !filterSubCategory) {
+      return members;
+    }
+
     return members.filter(m => {
       const name = m?.name || '';
       const business = m?.business || '';
@@ -118,7 +141,8 @@ export default function Members() {
                             business.toLowerCase().includes(search.toLowerCase());
       const matchesZone = filterZone ? m.zone === filterZone : true;
       const matchesCat = !filterCategory || filterCategory === 'All Categories' || 
-        (m.category || '').trim().toLowerCase() === filterCategory.trim().toLowerCase();
+        (!m.category && filterCategory === 'All Categories') ||
+        (m.category && m.category.trim().toLowerCase() === filterCategory.trim().toLowerCase());
       
       const matchesSubCat = !filterSubCategory || filterSubCategory === 'All Subcategories' || 
         (m.subcategory || m.sub_category || '').trim().toLowerCase() === filterSubCategory.trim().toLowerCase();

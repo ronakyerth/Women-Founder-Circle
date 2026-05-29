@@ -177,12 +177,24 @@ app.get("/api/members", async (req, res) => {
   try {
     if (!pool) return res.json([]);
     const result = await pool.query(
-      `SELECT id, business_name, founder_name, category, zone, website, social_link, image_url 
+      `SELECT id, business_name, founder_name, category, zone, website, social_link, image_url, payment_status 
        FROM applications 
-       WHERE TRIM(LOWER(payment_status)) = 'paid'
+       WHERE payment_status ILIKE '%paid%'
        ORDER BY created_at DESC`
     );
-    res.json(result.rows);
+    
+    const safeRecords: any[] = [];
+    for (const row of result.rows) {
+      try {
+        if (row && row.id) {
+          safeRecords.push(row);
+        }
+      } catch (err) {
+        console.error("Skipped malformed member row:", err);
+      }
+    }
+    
+    res.json(safeRecords);
   } catch (error: any) {
     console.error("Fetch Members Error:", error);
     res.status(500).json({ error: error.message });

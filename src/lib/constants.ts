@@ -19,5 +19,6 @@ export const CATEGORIES = [
   'Food & Beverage',
   'Jewelry & Accessories',
   'Professional Services',
-  'Real Estate & Architecture'
+  'Real Estate & Architecture',
+  'Arts Gifts & Home DÃ©cor'
 ];

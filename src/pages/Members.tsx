@@ -45,6 +45,11 @@ const getDirectImageUrl = (url: string | undefined): string => {
   return url;
 };
 
+const formatCategoryDisplay = (cat: string) => {
+  if (!cat) return '';
+  return cat.replace(/DÃ©cor/g, 'Décor').replace(/CafÃ©s/g, 'Cafés').replace(/MacramÃ©/g, 'Macramé');
+};
+
 export default function Members() {
   useDocumentTitle({ 
     title: 'Member Directory', 
@@ -103,7 +108,9 @@ export default function Members() {
       const matchesSearch = name.toLowerCase().includes(search.toLowerCase()) || 
                             business.toLowerCase().includes(search.toLowerCase());
       const matchesZone = filterZone ? m.zone === filterZone : true;
-      const matchesCat = filterCategory ? m.category === filterCategory : true;
+      const matchesCat = !filterCategory || filterCategory === 'All Categories' || 
+        (m.category || '').toLowerCase().replace(/[^a-z0-9]/g, '') === filterCategory.toLowerCase().replace(/[^a-z0-9]/g, '') ||
+        (filterCategory.toLowerCase().includes('arts') && (m.category || '').toLowerCase().includes('arts'));
       return matchesSearch && matchesZone && matchesCat;
     });
   }, [members, searchTerm, filterZone, filterCategory]);
@@ -194,7 +201,7 @@ export default function Members() {
               onChange={(e) => setFilterCategory(e.target.value)}
             >
               <option value="">All Categories</option>
-              {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+              {CATEGORIES.map(c => <option key={c} value={c}>{formatCategoryDisplay(c)}</option>)}
             </select>
           </div>
         </Reveal>
@@ -225,7 +232,7 @@ export default function Members() {
                 <div className="space-y-2 mt-auto">
                   <p className="text-xs text-muted flex justify-between items-start gap-2">
                     <span className="shrink-0">Category:</span>
-                    <span className="text-charcoal font-medium text-right break-words">{member.category}</span>
+                    <span className="text-charcoal font-medium text-right break-words">{formatCategoryDisplay(member.category)}</span>
                   </p>
                   <p className="text-xs text-muted flex justify-between items-start gap-2">
                     <span className="shrink-0">Zone:</span>

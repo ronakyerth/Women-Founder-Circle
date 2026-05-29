@@ -126,7 +126,7 @@ export default function Apply() {
       }
 
       if (result.order) {
-        const rzpKey = import.meta.env.VITE_RAZORPAY_KEY_ID || result.razorpayKeyId;
+        const rzpKey = (import.meta as any).env.VITE_RAZORPAY_KEY_ID || result.razorpayKeyId;
         if (!rzpKey) {
           throw new Error('Razorpay Key ID is missing');
         }

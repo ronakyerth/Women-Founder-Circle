@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { CATEGORIES, ZONES } from '../lib/constants';
@@ -209,7 +209,7 @@ export default function Admin() {
     if (members.length === 0) return;
     
     // Get all unique keys from all members to act as headers
-    const headersList = Array.from(new Set(members.flatMap(m => Object.keys(m))));
+    const headersList: string[] = Array.from(new Set(members.flatMap(m => Object.keys(m))));
     
     const csvContent = [
       headersList.join(','),

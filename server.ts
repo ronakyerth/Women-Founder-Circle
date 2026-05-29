@@ -179,7 +179,7 @@ app.get("/api/members", async (req, res) => {
     const result = await pool.query(
       `SELECT id, business_name, founder_name, category, zone, website, social_link, image_url 
        FROM applications 
-       WHERE payment_status ILIKE 'paid'
+       WHERE TRIM(LOWER(payment_status)) = 'paid'
        ORDER BY created_at DESC`
     );
     res.json(result.rows);

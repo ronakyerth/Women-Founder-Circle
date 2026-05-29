@@ -68,31 +68,45 @@ export default function Members() {
           return;
         }
         if (data && Array.isArray(data)) {
-          setMembers(data.map((m: any) => ({
-            id: m.id,
-            name: m.founder_name,
-            business: m.business_name,
-            category: m.category,
-            zone: m.zone,
-            verified: true,
-            imageUrl: getDirectImageUrl(m.image_url)
-          })));
+          const validMembers = [];
+          for (const m of data) {
+            try {
+              validMembers.push({
+                id: m.id,
+                name: m.founder_name || 'Unknown',
+                business: m.business_name || 'Unknown Business',
+                category: m.category || 'Other',
+                zone: m.zone || 'Other',
+                verified: true,
+                imageUrl: getDirectImageUrl(m.image_url)
+              });
+            } catch (err) {
+              console.warn("Skipping malformed member data", m, err);
+            }
+          }
+          setMembers(validMembers);
+        } else {
+          setMembers([]);
+          setErrorData('Invalid response format: ' + JSON.stringify(data));
         }
       })
       .catch((e) => setErrorData(e.message))
       .finally(() => setIsLoading(false));
   }, []);
 
-  const filteredMembers = useMemo(() => members.filter(m => {
-    const name = m.name || '';
-    const business = m.business || '';
-    const search = searchTerm || '';
-    const matchesSearch = name.toLowerCase().includes(search.toLowerCase()) || 
-                          business.toLowerCase().includes(search.toLowerCase());
-    const matchesZone = filterZone ? m.zone === filterZone : true;
-    const matchesCat = filterCategory ? m.category === filterCategory : true;
-    return matchesSearch && matchesZone && matchesCat;
-  }), [members, searchTerm, filterZone, filterCategory]);
+  const filteredMembers = useMemo(() => {
+    if (!Array.isArray(members)) return [];
+    return members.filter(m => {
+      const name = m?.name || '';
+      const business = m?.business || '';
+      const search = searchTerm || '';
+      const matchesSearch = name.toLowerCase().includes(search.toLowerCase()) || 
+                            business.toLowerCase().includes(search.toLowerCase());
+      const matchesZone = filterZone ? m.zone === filterZone : true;
+      const matchesCat = filterCategory ? m.category === filterCategory : true;
+      return matchesSearch && matchesZone && matchesCat;
+    });
+  }, [members, searchTerm, filterZone, filterCategory]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -102,10 +116,10 @@ export default function Members() {
   const currentMembers = filteredMembers.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
   const Pagination = () => {
-    if (totalPages <= 1) return null;
+    if (totalPages === 0) return null;
     
     const pageNumbers = [];
-    for (let i = 1; i <= totalPages; i++) {
+    for (let i = 1; i <= Math.max(1, totalPages); i++) {
         pageNumbers.push(i);
     }
 
@@ -189,7 +203,7 @@ export default function Members() {
 
         {/* Directory Grid */}
         <StaggerReveal className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {currentMembers.map((member) => (
+          {Array.isArray(currentMembers) && currentMembers.map((member) => (
             <div key={member.id} className="bg-white rounded-2xl border border-border overflow-hidden hover:border-gold transition-colors hover:scale-[1.02] transform duration-300 flex flex-col h-full">
               <div className="aspect-square bg-trust relative p-4 overflow-hidden shrink-0">
                  {member.imageUrl && (

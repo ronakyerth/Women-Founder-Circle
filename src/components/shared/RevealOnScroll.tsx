@@ -44,7 +44,7 @@ export function StaggerReveal({ children, className = "", staggerChildren = 0.1 
       }}
       className={className}
     >
-      {children.map((child, i) => (
+      {React.Children.map(children, (child, i) => (
         <motion.div
           key={i}
           variants={{

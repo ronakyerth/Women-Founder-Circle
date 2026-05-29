@@ -57,13 +57,18 @@ export default function Members() {
   const [members, setMembers] = useState<any[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
+  const [errorData, setErrorData] = useState('');
 
   useEffect(() => {
     fetch('/api/members')
-      .then(res => res.json())
-      .then((data: ApiMember[]) => {
+      .then(res => res.json().then(data => ({ status: res.status, data })))
+      .then(({ status, data }) => {
+        if (status !== 200) {
+          setErrorData(JSON.stringify(data));
+          return;
+        }
         if (data && Array.isArray(data)) {
-          setMembers(data.map(m => ({
+          setMembers(data.map((m: any) => ({
             id: m.id,
             name: m.founder_name,
             business: m.business_name,
@@ -74,13 +79,16 @@ export default function Members() {
           })));
         }
       })
-      .catch(console.error)
+      .catch((e) => setErrorData(e.message))
       .finally(() => setIsLoading(false));
   }, []);
 
   const filteredMembers = useMemo(() => members.filter(m => {
-    const matchesSearch = m.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          m.business.toLowerCase().includes(searchTerm.toLowerCase());
+    const name = m.name || '';
+    const business = m.business || '';
+    const search = searchTerm || '';
+    const matchesSearch = name.toLowerCase().includes(search.toLowerCase()) || 
+                          business.toLowerCase().includes(search.toLowerCase());
     const matchesZone = filterZone ? m.zone === filterZone : true;
     const matchesCat = filterCategory ? m.category === filterCategory : true;
     return matchesSearch && matchesZone && matchesCat;
@@ -217,7 +225,14 @@ export default function Members() {
 
         <Pagination />
 
-        {!isLoading && filteredMembers.length === 0 && (
+        {errorData && (
+          <div className="text-center py-20 bg-red-50 rounded-3xl border border-red-200">
+            <p className="text-red-500 font-bold mb-2">Error Loading Members</p>
+            <p className="text-red-400 text-sm">{errorData}</p>
+          </div>
+        )}
+
+        {!isLoading && !errorData && filteredMembers.length === 0 && (
           <div className="text-center py-20 bg-white rounded-3xl border border-border">
             <p className="text-muted">No members found matching your search.</p>
           </div>

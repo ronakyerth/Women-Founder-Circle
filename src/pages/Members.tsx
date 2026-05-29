@@ -1,19 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Reveal, StaggerReveal } from '../components/shared/RevealOnScroll';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { ZONES, CATEGORIES } from '../lib/constants';
+import { ZONES } from '../lib/constants';
+import { formatCategoryDisplay } from '../lib/utils';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 // Generate some mock members
-const MOCK_MEMBERS = Array.from({ length: 12 }).map((_, i) => ({
-  id: i,
-  name: `Founder ${i + 1}`,
-  business: `Business Name ${i + 1}`,
-  category: CATEGORIES[i % CATEGORIES.length],
-  zone: ZONES[i % ZONES.length].name,
-  verified: true,
-  imageUrl: ''
-}));
 
 type ApiMember = {
   id: number;
@@ -45,11 +37,6 @@ const getDirectImageUrl = (url: string | undefined): string => {
   return url;
 };
 
-const formatCategoryDisplay = (cat: string) => {
-  if (!cat) return '';
-  return cat.replace(/DÃ©cor/g, 'Décor').replace(/CafÃ©s/g, 'Cafés').replace(/MacramÃ©/g, 'Macramé');
-};
-
 export default function Members() {
   useDocumentTitle({ 
     title: 'Member Directory', 
@@ -59,6 +46,7 @@ export default function Members() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterZone, setFilterZone] = useState('');
   const [filterCategory, setFilterCategory] = useState('');
+  const [filterSubCategory, setFilterSubCategory] = useState('');
   const [members, setMembers] = useState<any[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
@@ -81,6 +69,7 @@ export default function Members() {
                 name: m.founder_name || 'Unknown',
                 business: m.business_name || 'Unknown Business',
                 category: m.category || 'Other',
+                subcategory: m.subcategory || m.sub_category || '',
                 zone: m.zone || 'Other',
                 verified: true,
                 imageUrl: getDirectImageUrl(m.image_url)
@@ -99,6 +88,26 @@ export default function Members() {
       .finally(() => setIsLoading(false));
   }, []);
 
+  const { categories, subcategories } = useMemo(() => {
+    const catsAndSubs = new Map<string, Set<string>>();
+    members.forEach(m => {
+      const cat = typeof m.category === 'string' ? m.category : '';
+      const sub = typeof m.subcategory === 'string' ? m.subcategory : '';
+      if (cat) {
+        if (!catsAndSubs.has(cat)) catsAndSubs.set(cat, new Set());
+        if (sub) catsAndSubs.get(cat)!.add(sub);
+      }
+    });
+    
+    // Convert to sorted arrays
+    return {
+      categories: Array.from(catsAndSubs.keys()).sort(),
+      subcategories: filterCategory && catsAndSubs.has(filterCategory)
+        ? Array.from(catsAndSubs.get(filterCategory)!).sort()
+        : []
+    };
+  }, [members, filterCategory]);
+
   const filteredMembers = useMemo(() => {
     if (!Array.isArray(members)) return [];
     return members.filter(m => {
@@ -109,15 +118,23 @@ export default function Members() {
                             business.toLowerCase().includes(search.toLowerCase());
       const matchesZone = filterZone ? m.zone === filterZone : true;
       const matchesCat = !filterCategory || filterCategory === 'All Categories' || 
-        (m.category || '').toLowerCase().replace(/[^a-z0-9]/g, '') === filterCategory.toLowerCase().replace(/[^a-z0-9]/g, '') ||
-        (filterCategory.toLowerCase().includes('arts') && (m.category || '').toLowerCase().includes('arts'));
-      return matchesSearch && matchesZone && matchesCat;
+        (m.category || '').trim().toLowerCase() === filterCategory.trim().toLowerCase();
+      
+      const matchesSubCat = !filterSubCategory || filterSubCategory === 'All Subcategories' || 
+        (m.subcategory || m.sub_category || '').trim().toLowerCase() === filterSubCategory.trim().toLowerCase();
+
+      return matchesSearch && matchesZone && matchesCat && matchesSubCat;
     });
-  }, [members, searchTerm, filterZone, filterCategory]);
+  }, [members, searchTerm, filterZone, filterCategory, filterSubCategory]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, filterZone, filterCategory]);
+  }, [searchTerm, filterZone, filterCategory, filterSubCategory]);
+
+  useEffect(() => {
+    // Reset subcategory when category changes
+    setFilterSubCategory('');
+  }, [filterCategory]);
 
   const totalPages = Math.ceil(filteredMembers.length / ITEMS_PER_PAGE);
   const currentMembers = filteredMembers.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
@@ -196,13 +213,26 @@ export default function Members() {
               {ZONES.map(z => <option key={z.id} value={z.name}>{z.name}</option>)}
             </select>
             <select 
-              className="px-4 py-2 rounded-full border border-border bg-white text-sm outline-none appearance-none cursor-pointer hover:border-gold transition-colors"
+              className="px-4 py-2 rounded-full border border-border bg-white text-sm outline-none appearance-none cursor-pointer hover:border-gold transition-colors flex-1 min-w-[200px]"
               value={filterCategory}
-              onChange={(e) => setFilterCategory(e.target.value)}
+              onChange={(e) => {
+                setFilterCategory(e.target.value);
+                setFilterSubCategory('');
+              }}
             >
               <option value="">All Categories</option>
-              {CATEGORIES.map(c => <option key={c} value={c}>{formatCategoryDisplay(c)}</option>)}
+              {categories.map(c => <option key={c} value={c}>{formatCategoryDisplay(c)}</option>)}
             </select>
+            {subcategories.length > 0 && (
+              <select 
+                className="px-4 py-2 rounded-full border border-border bg-white text-sm outline-none appearance-none cursor-pointer hover:border-gold transition-colors flex-1 min-w-[200px]"
+                value={filterSubCategory}
+                onChange={(e) => setFilterSubCategory(e.target.value)}
+              >
+                <option value="">All Subcategories</option>
+                {subcategories.map(s => <option key={s} value={s}>{formatCategoryDisplay(s)}</option>)}
+              </select>
+            )}
           </div>
         </Reveal>
 

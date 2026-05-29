@@ -177,7 +177,7 @@ app.get("/api/members", async (req, res) => {
   try {
     if (!pool) return res.json([]);
     const result = await pool.query(
-      `SELECT id, business_name, founder_name, category, zone, website, social_link, image_url, payment_status 
+      `SELECT id, business_name, founder_name, category, subcategory, zone, website, social_link, image_url, payment_status 
        FROM applications 
        ORDER BY created_at DESC`
     );

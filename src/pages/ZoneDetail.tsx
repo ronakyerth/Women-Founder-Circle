@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { Reveal, StaggerReveal } from '../components/shared/RevealOnScroll';
-import { ZONES, CATEGORIES } from '../lib/constants';
+import { ZONES } from '../lib/constants';
+import { formatCategoryDisplay } from '../lib/utils';
 import MagneticButton from '../components/shared/MagneticButton';
 
 type MemberInZone = { id: number, category: string, founder_name?: string, business_name?: string };
@@ -12,9 +13,14 @@ export default function ZoneDetail() {
   const zone = ZONES.find(z => z.slug === slug);
   const [members, setMembers] = useState<MemberInZone[]>([]);
   const [takenCategories, setTakenCategories] = useState<string[]>([]);
+  const [allCategories, setAllCategories] = useState<string[]>([]);
   const [seatsFilled, setSeatsFilled] = useState(0);
 
   useEffect(() => {
+    fetch('/api/categories').then(res => res.json()).then(data => {
+      if (Array.isArray(data)) setAllCategories(data.map(c => c.name));
+    }).catch(console.error);
+    
     if (zone) {
       // Use the generic /api/members endpoint to filter locally, since the specific endpoint may not return names
       fetch(`/api/members`)
@@ -36,7 +42,7 @@ export default function ZoneDetail() {
   }
 
   // Get available categories based on taken ones
-  const openCategories = CATEGORIES.filter(c => !takenCategories.includes(c));
+  const openCategories = allCategories.filter(c => !takenCategories.includes(c));
 
   return (
     <div className="pt-32 pb-24 bg-bg min-h-screen">
@@ -80,7 +86,7 @@ export default function ZoneDetail() {
                     {openCategories.map(cat => (
                       <Link to={`/apply?zone=${zone.id}&category=${encodeURIComponent(cat)}`} key={cat}>
                         <span className="inline-block px-4 py-2 rounded-full border border-gold/40 bg-gold/5 text-sm font-medium text-primary hover:bg-gold hover:text-white transition-colors cursor-pointer">
-                           {cat} +
+                           {formatCategoryDisplay(cat)} +
                         </span>
                       </Link>
                     ))}
@@ -94,7 +100,7 @@ export default function ZoneDetail() {
                       const member = members.find(m => m.category === cat);
                       return (
                         <span key={cat} className="inline-block px-4 py-2 rounded-full bg-trust text-sm font-medium text-muted cursor-not-allowed border border-transparent" title={member?.founder_name || ''}>
-                          {cat} (Taken)
+                          {formatCategoryDisplay(cat)} (Taken)
                         </span>
                       );
                     })}
@@ -112,7 +118,7 @@ export default function ZoneDetail() {
                   {members.map(member => (
                     <div key={member.id} className="bg-white rounded-[20px] p-6 border border-border shadow-sm flex flex-col justify-between">
                       <div className="mb-4">
-                        <div className="text-[10px] text-gold uppercase tracking-widest font-bold mb-2">{member.category}</div>
+                        <div className="text-[10px] text-gold uppercase tracking-widest font-bold mb-2">{formatCategoryDisplay(member.category)}</div>
                         <h4 className="font-serif text-xl text-primary">{member.founder_name}</h4>
                         <p className="text-sm text-muted">{member.business_name}</p>
                       </div>

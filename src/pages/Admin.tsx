@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { CATEGORIES, ZONES } from '../lib/constants';
+import { ZONES } from '../lib/constants';
 import Papa from 'papaparse';
 
 type Member = {
@@ -43,7 +43,10 @@ export default function Admin() {
 
   useEffect(() => {
     if (token) {
-      if (activeTab === 'members') fetchMembers();
+      if (activeTab === 'members') {
+        fetchMembers();
+        fetchCategories(); // Needed for member editing dropdowns
+      }
       if (activeTab === 'categories') fetchCategories();
     }
   }, [token, activeTab]);

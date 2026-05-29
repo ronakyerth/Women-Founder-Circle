@@ -7,7 +7,7 @@ import { useForm as useReactHookForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import MagneticButton from '../components/shared/MagneticButton';
-import { ZONES, CATEGORIES } from '../lib/constants';
+import { ZONES } from '../lib/constants';
 
 const formSchema = z.object({
   // Step 1
@@ -69,11 +69,11 @@ export default function Apply() {
     fetch('/api/categories')
       .then(res => res.json())
       .then(data => {
-        setCategoriesList(data.length > 0 ? data : CATEGORIES.map(c => ({ name: c, subcategories: [] })));
+        setCategoriesList(data || []);
       })
       .catch(err => {
         console.error("Error fetching categories:", err);
-        setCategoriesList(CATEGORIES.map(c => ({ name: c, subcategories: [] })));
+        setCategoriesList([]);
       });
   }, []);
 

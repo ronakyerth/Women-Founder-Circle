@@ -275,13 +275,20 @@ export default function Members() {
 
         {/* Directory Grid */}
         <StaggerReveal className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {Array.isArray(currentMembers) && currentMembers.map((member) => (
+          {Array.isArray(currentMembers) && currentMembers.map((member) => {
+            const nameSafely = member.founder_name || member.founderName || member.name || 'Unknown Founder';
+            const businessSafely = member.business_name || member.businessName || member.business || 'Unknown Business';
+            const imageSafely = member.image_url || member.imageUrl || member.image;
+            const zoneSafely = member.zone;
+            const categorySafely = member.category;
+            
+            return (
             <div key={member.id} className="bg-white rounded-2xl border border-border overflow-hidden hover:border-gold transition-colors hover:scale-[1.02] transform duration-300 flex flex-col h-full">
               <div className="aspect-square bg-trust relative p-4 overflow-hidden shrink-0">
-                 {member.imageUrl && (
+                 {imageSafely && (
                    <img 
-                     src={member.imageUrl} 
-                     alt={member.name} 
+                     src={imageSafely} 
+                     alt={nameSafely} 
                      referrerPolicy="no-referrer" 
                      className="absolute inset-0 w-full h-full object-cover z-0"
                    />
@@ -291,22 +298,23 @@ export default function Members() {
                  </div>
               </div>
               <div className="p-6 flex-grow flex flex-col">
-                <h3 className="font-serif text-xl text-primary mb-1">{member.name}</h3>
-                <p className="text-charcoal font-medium text-sm mb-4 line-clamp-2">{member.business}</p>
+                <h3 className="font-serif text-xl text-primary mb-1">{nameSafely}</h3>
+                <p className="text-charcoal font-medium text-sm mb-4 line-clamp-2">{businessSafely}</p>
                 
                 <div className="space-y-2 mt-auto">
                   <p className="text-xs text-muted flex justify-between items-start gap-2">
                     <span className="shrink-0">Category:</span>
-                    <span className="text-charcoal font-medium text-right break-words">{formatCategoryDisplay(member.category)}</span>
+                    <span className="text-charcoal font-medium text-right break-words">{formatCategoryDisplay(categorySafely)}</span>
                   </p>
                   <p className="text-xs text-muted flex justify-between items-start gap-2">
                     <span className="shrink-0">Zone:</span>
-                    <span className="text-charcoal font-medium text-right truncate">{member.zone}</span>
+                    <span className="text-charcoal font-medium text-right truncate">{zoneSafely}</span>
                   </p>
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </StaggerReveal>
 
         <Pagination />

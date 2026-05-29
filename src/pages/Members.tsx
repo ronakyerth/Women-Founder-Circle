@@ -129,36 +129,43 @@ export default function Members() {
   const filteredMembers = useMemo(() => {
     if (!Array.isArray(members)) return [];
     
-    if (!searchTerm && !filterZone && !filterCategory && !filterSubCategory) {
-      return members;
-    }
+    return members.filter((member) => {
+      // Search Term Filter
+      const name = (member.founder_name || member.founderName || member.name || '').toLowerCase();
+      const business = (member.business_name || member.businessName || member.business || '').toLowerCase();
+      const searchLower = searchTerm.toLowerCase().trim();
+      const matchesSearch = !searchLower || name.includes(searchLower) || business.includes(searchLower);
 
-    return members.filter(member => {
-      const name = member?.name || '';
-      const business = member?.business || '';
-      const search = searchTerm || '';
-      
-      const matchesSearch = name.toLowerCase().includes(search.toLowerCase()) || 
-                            business.toLowerCase().includes(search.toLowerCase());
-                            
-      const matchesZone = filterZone ? member.zone === filterZone : true;
-      
-      const matchesCat = !filterCategory || filterCategory === 'All Categories' || !member.category || (() => {
-        const filterClean = filterCategory.toLowerCase().replace(/[^a-z0-9]/g, '');
-        const memberClean = member.category.toLowerCase().replace(/[^a-z0-9]/g, '');
-        return memberClean.includes(filterClean) || filterClean.includes(memberClean);
-      })();
-      
-      const matchesSubCat = !filterSubCategory || filterSubCategory === 'All Subcategories' || (() => {
+      // Zone Filter
+      const matchesZone = !filterZone || filterZone === 'All Zones' || 
+        (member.zone && member.zone.toLowerCase().trim() === filterZone.toLowerCase().trim());
+
+      // Category Filter (Bulletproof Fallback)
+      let matchesCategory = false;
+      if (!filterCategory || filterCategory === 'All Categories') {
+        matchesCategory = true;
+      } else if (member.category) {
+        const selectCatClean = filterCategory.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const memberCatClean = member.category.toLowerCase().replace(/[^a-z0-9]/g, '');
+        matchesCategory = memberCatClean.includes(selectCatClean) || selectCatClean.includes(memberCatClean);
+      }
+
+      // Subcategory Filter
+      let matchesSubCategory = false;
+      if (!filterSubCategory || filterSubCategory === 'All Subcategories') {
+        matchesSubCategory = true;
+      } else {
         const sub = member.subcategory || member.sub_category || '';
-        if (!sub) return true;
-        
-        const filterClean = filterSubCategory.toLowerCase().replace(/[^a-z0-9]/g, '');
-        const memberClean = sub.toLowerCase().replace(/[^a-z0-9]/g, '');
-        return memberClean.includes(filterClean) || filterClean.includes(memberClean);
-      })();
+        if (!sub) {
+          matchesSubCategory = true;
+        } else {
+          const selectSubClean = filterSubCategory.toLowerCase().replace(/[^a-z0-9]/g, '');
+          const memberSubClean = sub.toLowerCase().replace(/[^a-z0-9]/g, '');
+          matchesSubCategory = memberSubClean.includes(selectSubClean) || selectSubClean.includes(memberSubClean);
+        }
+      }
 
-      return matchesSearch && matchesZone && matchesCat && matchesSubCat;
+      return matchesSearch && matchesZone && matchesCategory && matchesSubCategory;
     });
   }, [members, searchTerm, filterZone, filterCategory, filterSubCategory]);
 
@@ -274,7 +281,7 @@ export default function Members() {
         <Pagination />
 
         {/* Directory Grid */}
-        <StaggerReveal className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {Array.isArray(currentMembers) && currentMembers.map((member) => {
             const nameSafely = member.founder_name || member.founderName || member.name || 'Unknown Founder';
             const businessSafely = member.business_name || member.businessName || member.business || 'Unknown Business';
@@ -315,7 +322,7 @@ export default function Members() {
             </div>
             );
           })}
-        </StaggerReveal>
+        </div>
 
         <Pagination />
 

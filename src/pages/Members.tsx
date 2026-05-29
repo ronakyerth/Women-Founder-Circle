@@ -133,35 +133,30 @@ export default function Members() {
       return members;
     }
 
-    return members.filter(m => {
-      const name = m?.name || '';
-      const business = m?.business || '';
+    return members.filter(member => {
+      const name = member?.name || '';
+      const business = member?.business || '';
       const search = searchTerm || '';
+      
       const matchesSearch = name.toLowerCase().includes(search.toLowerCase()) || 
                             business.toLowerCase().includes(search.toLowerCase());
-      const matchesZone = filterZone ? m.zone === filterZone : true;
-      let matchesCat = !filterCategory || filterCategory === 'All Categories';
-      if (!matchesCat) {
-        if (!m.category) {
-          matchesCat = true;
-        } else {
-          const selectCatClean = filterCategory.toLowerCase().replace(/[^a-z0-9]/g, '');
-          const memberCatClean = m.category.toLowerCase().replace(/[^a-z0-9]/g, '');
-          matchesCat = memberCatClean.includes(selectCatClean) || selectCatClean.includes(memberCatClean);
-        }
-      }
+                            
+      const matchesZone = filterZone ? member.zone === filterZone : true;
       
-      let matchesSubCat = !filterSubCategory || filterSubCategory === 'All Subcategories';
-      if (!matchesSubCat) {
-        const sub = m.subcategory || m.sub_category || '';
-        if (!sub) {
-          matchesSubCat = true;
-        } else {
-          const selectSubCatClean = filterSubCategory.toLowerCase().replace(/[^a-z0-9]/g, '');
-          const memberSubCatClean = sub.toLowerCase().replace(/[^a-z0-9]/g, '');
-          matchesSubCat = memberSubCatClean.includes(selectSubCatClean) || selectSubCatClean.includes(memberSubCatClean);
-        }
-      }
+      const matchesCat = !filterCategory || filterCategory === 'All Categories' || !member.category || (() => {
+        const filterClean = filterCategory.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const memberClean = member.category.toLowerCase().replace(/[^a-z0-9]/g, '');
+        return memberClean.includes(filterClean) || filterClean.includes(memberClean);
+      })();
+      
+      const matchesSubCat = !filterSubCategory || filterSubCategory === 'All Subcategories' || (() => {
+        const sub = member.subcategory || member.sub_category || '';
+        if (!sub) return true;
+        
+        const filterClean = filterSubCategory.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const memberClean = sub.toLowerCase().replace(/[^a-z0-9]/g, '');
+        return memberClean.includes(filterClean) || filterClean.includes(memberClean);
+      })();
 
       return matchesSearch && matchesZone && matchesCat && matchesSubCat;
     });

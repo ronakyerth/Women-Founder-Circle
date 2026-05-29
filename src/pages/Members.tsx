@@ -140,12 +140,28 @@ export default function Members() {
       const matchesSearch = name.toLowerCase().includes(search.toLowerCase()) || 
                             business.toLowerCase().includes(search.toLowerCase());
       const matchesZone = filterZone ? m.zone === filterZone : true;
-      const matchesCat = !filterCategory || filterCategory === 'All Categories' || 
-        (!m.category && filterCategory === 'All Categories') ||
-        (m.category && m.category.trim().toLowerCase() === filterCategory.trim().toLowerCase());
+      let matchesCat = !filterCategory || filterCategory === 'All Categories';
+      if (!matchesCat) {
+        if (!m.category) {
+          matchesCat = true;
+        } else {
+          const selectCatClean = filterCategory.toLowerCase().replace(/[^a-z0-9]/g, '');
+          const memberCatClean = m.category.toLowerCase().replace(/[^a-z0-9]/g, '');
+          matchesCat = memberCatClean.includes(selectCatClean) || selectCatClean.includes(memberCatClean);
+        }
+      }
       
-      const matchesSubCat = !filterSubCategory || filterSubCategory === 'All Subcategories' || 
-        (m.subcategory || m.sub_category || '').trim().toLowerCase() === filterSubCategory.trim().toLowerCase();
+      let matchesSubCat = !filterSubCategory || filterSubCategory === 'All Subcategories';
+      if (!matchesSubCat) {
+        const sub = m.subcategory || m.sub_category || '';
+        if (!sub) {
+          matchesSubCat = true;
+        } else {
+          const selectSubCatClean = filterSubCategory.toLowerCase().replace(/[^a-z0-9]/g, '');
+          const memberSubCatClean = sub.toLowerCase().replace(/[^a-z0-9]/g, '');
+          matchesSubCat = memberSubCatClean.includes(selectSubCatClean) || selectSubCatClean.includes(memberSubCatClean);
+        }
+      }
 
       return matchesSearch && matchesZone && matchesCat && matchesSubCat;
     });

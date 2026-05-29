@@ -101,7 +101,7 @@ app.post("/api/register", async (req, res) => {
     let order: any = null;
     if (razorpay) {
       order = await razorpay.orders.create({
-        amount: 100, // Amount in paise (₹1)
+        amount: 399900, // Amount in paise (₹3999)
         currency: "INR",
         receipt: `receipt_${Date.now()}`
       });
@@ -179,7 +179,6 @@ app.get("/api/members", async (req, res) => {
     const result = await pool.query(
       `SELECT id, business_name, founder_name, category, subcategory, zone, website, social_link, image_url 
        FROM applications 
-       WHERE payment_status ILIKE 'paid' 
        ORDER BY created_at DESC`
     );
     res.json(result.rows);

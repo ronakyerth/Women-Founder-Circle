@@ -61,7 +61,7 @@ export default function Members() {
     fetch('/api/members')
       .then(res => res.json())
       .then((data: ApiMember[]) => {
-        if (data && data.length > 0) {
+        if (data && Array.isArray(data)) {
           setMembers(data.map(m => ({
             id: m.id,
             name: m.founder_name,
@@ -93,6 +93,12 @@ export default function Members() {
 
   const Pagination = () => {
     if (totalPages <= 1) return null;
+    
+    const pageNumbers = [];
+    for (let i = 1; i <= totalPages; i++) {
+        pageNumbers.push(i);
+    }
+
     return (
       <div className="flex justify-center items-center gap-2 py-8">
         <button 
@@ -102,9 +108,23 @@ export default function Members() {
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
-        <span className="text-sm font-medium text-charcoal mx-4">
-          Page {currentPage} of {totalPages}
-        </span>
+        
+        <div className="flex gap-2 mx-2">
+          {pageNumbers.map(page => (
+            <button
+              key={page}
+              onClick={() => setCurrentPage(page)}
+              className={`w-8 h-8 flex items-center justify-center rounded-full text-sm font-medium transition-colors ${
+                currentPage === page 
+                  ? "bg-gold text-primary border-gold shadow-sm" 
+                  : "bg-white text-charcoal border border-border hover:bg-trust"
+              }`}
+            >
+              {page}
+            </button>
+          ))}
+        </div>
+
         <button 
           onClick={() => setCurrentPage(p => Math.max(1, Math.min(totalPages, p + 1)))}
           disabled={currentPage === totalPages}

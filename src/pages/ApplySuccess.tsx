@@ -9,7 +9,7 @@ export default function ApplySuccess() {
   const state = location.state as { founderName?: string, amountPaid?: number, transactionId?: string } | null;
   
   const founderName = state?.founderName || 'Founder';
-  const amountPaid = state?.amountPaid || 3999;
+  const amountPaid = state?.amountPaid || 4500;
   const transactionId = state?.transactionId || `WFC_${Date.now()}`;
 
   // Simple "confetti" particles effect on load

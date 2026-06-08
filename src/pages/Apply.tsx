@@ -166,7 +166,7 @@ export default function Apply() {
             });
             const verifyResult = await verifyRes.json();
             if (verifyResult.success) {
-              navigate('/apply/success', { state: { founderName: data.founderName, amountPaid: 3999, transactionId: response.razorpay_payment_id }});
+              navigate('/apply/success', { state: { founderName: data.founderName, amountPaid: 4500, transactionId: response.razorpay_payment_id }});
             } else {
               alert('Payment verification failed. Please contact support.');
               setIsSubmitting(false);
@@ -198,7 +198,7 @@ export default function Apply() {
         console.warn('Razorpay keys not configured. Simulating success.');
         setTimeout(() => {
           setIsSubmitting(false);
-          navigate('/apply/success', { state: { founderName: data.founderName, amountPaid: 3999, transactionId: `sim_${Date.now()}` }});
+          navigate('/apply/success', { state: { founderName: data.founderName, amountPaid: 4500, transactionId: `sim_${Date.now()}` }});
         }, 1500);
       }
     } catch (e: any) {
@@ -619,13 +619,13 @@ export default function Apply() {
                           <div className="space-y-3 text-sm text-white/80 mb-6 pb-6 border-b border-white/10">
                             <div className="flex justify-between">
                               <span>Annual Founder Pass</span>
-                              <span>₹3,999.00</span>
+                              <span>₹4,500.00</span>
                             </div>
                           </div>
                           
                           <div className="flex justify-between items-end mb-8">
                             <span className="text-sm font-bold">Total Pay</span>
-                            <span className="font-serif text-3xl tracking-tight leading-none">₹3,999 (Test)</span>
+                            <span className="font-serif text-3xl tracking-tight leading-none">₹4,500</span>
                           </div>
 
                           <label className="flex items-start gap-3 cursor-pointer mb-6 group">
@@ -637,7 +637,7 @@ export default function Apply() {
                           {errors.termsAccepted && <p className="text-xs text-coral -mt-4 mb-4">{errors.termsAccepted.message}</p>}
 
                           <MagneticButton type="submit" disabled={isSubmitting} className="w-full h-14 bg-gold text-primary hover:bg-[#E6B762]">
-                            {isSubmitting ? 'Processing...' : 'Pay ₹3,999 via Razorpay →'}
+                            {isSubmitting ? 'Processing...' : 'Pay ₹4,500 via Razorpay →'}
                           </MagneticButton>
                           <p className="text-[10px] text-center text-white/40 mt-4">Secure payment via UPI, Cards, Net Banking</p>
                         </div>

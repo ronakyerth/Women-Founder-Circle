@@ -51,8 +51,8 @@ const TIMELINE = [
 ];
 
 const FAQS = [
-  { q: "Is ₹3,999 actually worth it?", a: "The gap between standard networking and WFC is execution. You're not paying for a group chat; you're paying for verified structured leads and capability training." },
-  { q: "How is this different from BNI?", a: "While BNI is fantastic, it costs ₹60k–1 Lakh. WFC occupies the missing middle for founders looking for the same structured warm referral system at a ₹3,999 entry point." },
+  { q: "Is ₹4,500 actually worth it?", a: "The gap between standard networking and WFC is execution. You're not paying for a group chat; you're paying for verified structured leads and capability training." },
+  { q: "How is this different from BNI?", a: "While BNI is fantastic, it costs ₹60k–1 Lakh. WFC occupies the missing middle for founders looking for the same structured warm referral system at a ₹4,500 entry point." },
   { q: "What if my category is taken in my zone?", a: "We enforce strict one-category-per-zone lock-ins to prevent conflict of interest. If your category is taken, you can either pick a neighboring zone or join the waitlist." },
   { q: "Who is teaching the AI module?", a: "Ronak Desai, our Strategic Advisor built the curriculum to help micro-founders automate repetitive tasks giving them more time to grow their revenue." }
 ];
@@ -143,7 +143,7 @@ export default function Home() {
                 }}
                 className="text-lg md:text-xl text-white/80 max-w-xl mb-10 font-light"
               >
-                One seat per category. Five neighbourhoods. Real referrals, real revenue, real recognition — at ₹3,999/year.
+                One seat per category. Five neighbourhoods. Real referrals, real revenue, real recognition — at ₹4,500/year.
               </motion.p>
 
               <motion.div
@@ -285,7 +285,7 @@ export default function Home() {
               <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gold text-[#2A0A18] text-[11px] font-bold uppercase tracking-widest py-1 px-4 shadow-md whitespace-nowrap">Our Solution</div>
               <h3 className="font-serif text-2xl text-white mb-4">Women Founders Circle</h3>
               <div className="flex items-baseline gap-1 mb-2 text-gold">
-                <span className="font-serif text-4xl">₹3,999</span>
+                <span className="font-serif text-4xl">₹4,500</span>
                 <span className="text-sm text-gold/80 font-medium">/ year</span>
               </div>
               <p className="italic text-white/70 text-[15px] pb-8 border-b border-white/10 mb-8">The missing middle</p>
@@ -371,7 +371,7 @@ export default function Home() {
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
         <div className="max-w-7xl mx-auto px-6 relative">
           <Reveal className="mb-16 text-center">
-            <h2 className="font-serif text-4xl md:text-5xl text-primary mb-4 tracking-tight">What ₹3,999 unlocks</h2>
+            <h2 className="font-serif text-4xl md:text-5xl text-primary mb-4 tracking-tight">What ₹4,500 unlocks</h2>
             <p className="text-lg text-muted">A structured engine worth over ₹80,000/year in equivalent business value.</p>
           </Reveal>
           
@@ -745,7 +745,7 @@ export default function Home() {
             <Reveal delay={0.1}>
               <div className="rounded-[24px] border border-border p-8 flex flex-col items-center text-center">
                 <h3 className="font-serif text-xl text-primary mb-2">Early Bird Pass</h3>
-                <div className="text-4xl font-serif text-charcoal mb-2">₹3,999<span className="text-sm font-sans text-muted">/year</span></div>
+                <div className="text-4xl font-serif text-charcoal mb-2">₹4,500<span className="text-sm font-sans text-muted">/year</span></div>
                 <p className="text-xs text-gold font-medium uppercase tracking-widest mb-8">Until June 10</p>
                 
                 <ul className="space-y-4 text-sm text-left w-full mb-8">

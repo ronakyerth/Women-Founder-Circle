@@ -21,7 +21,7 @@ export default function Membership() {
               <Reveal>
                 <div className="space-y-4">
                   <span className="text-gold font-bold text-xs uppercase tracking-widest">Premium Membership</span>
-                  <h1 className="text-primary text-5xl lg:text-[64px] font-serif leading-tight">Everything you get for ₹3,999</h1>
+                  <h1 className="text-primary text-5xl lg:text-[64px] font-serif leading-tight">Everything you get for ₹4,500</h1>
                   <p className="text-muted text-lg max-w-2xl">
                      Join the most exclusive community of professionals and creators. Get access to 12 core deliverables designed to scale your network and wealth.
                   </p>
@@ -116,7 +116,7 @@ export default function Membership() {
                       </tr>
                       <tr>
                         <td className="p-3 sm:p-4 text-left font-medium border-b border-border/50 text-charcoal">Investment</td>
-                        <td className="p-3 sm:p-4 bg-primary/5 border-x border-primary font-bold text-primary border-b border-border/50">₹3,999/yr</td>
+                        <td className="p-3 sm:p-4 bg-primary/5 border-x border-primary font-bold text-primary border-b border-border/50">₹4,500/yr</td>
                         <td className="p-3 sm:p-4 border-b border-border/50 text-muted">₹50,000+/yr</td>
                         <td className="p-3 sm:p-4 border-b border-border/50 text-muted">₹0</td>
                         <td className="p-3 sm:p-4 border-b border-border/50 text-muted">₹1L+ /yr</td>
@@ -172,7 +172,7 @@ export default function Membership() {
                   <h3 className="text-primary font-serif text-2xl mb-2">Annual Membership</h3>
                   <div className="flex items-center justify-center gap-2 mb-8">
                     <span className="text-muted line-through text-lg">₹9,999</span>
-                    <span className="text-primary text-5xl font-black tracking-tight">₹3,999</span>
+                    <span className="text-primary text-5xl font-black tracking-tight">₹4,500</span>
                     <span className="text-muted font-medium mt-3">/year</span>
                   </div>
                   <ul className="text-left space-y-4 mb-8">

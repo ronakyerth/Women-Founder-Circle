@@ -477,7 +477,9 @@ app.get("/api/categories", async (req, res) => {
     const categories = categoriesResult.rows.map(cat => {
       return {
         ...cat,
-        subcategories: subcatsResult.rows.filter(sub => sub.category_id === cat.id).map(sub => sub.name)
+        subcategories: subcatsResult.rows
+          .filter(sub => sub.category_id === cat.id)
+          .map(sub => ({ id: sub.id, name: sub.name }))
       };
     });
     res.json(categories);
@@ -531,6 +533,37 @@ app.post("/api/admin/categories/bulk", async (req, res) => {
   }
 });
 
+app.post("/api/admin/categories", async (req, res) => {
+  try {
+    if (req.headers.authorization !== `Bearer ${ADMIN_TOKEN}`) return res.status(401).json({ error: "Unauthorized" });
+    if (!pool) return res.status(500).json({ error: "DB not connected" });
+    const { name } = req.body;
+    if (!name?.trim()) return res.status(400).json({ error: "Category name required" });
+    const result = await pool.query(
+      `INSERT INTO categories (name) VALUES ($1) ON CONFLICT (name) DO NOTHING RETURNING *`,
+      [name.trim()]
+    );
+    if (!result.rows.length) return res.status(409).json({ error: "Category already exists" });
+    res.json({ ...result.rows[0], subcategories: [] });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.put("/api/admin/categories/:id", async (req, res) => {
+  try {
+    if (req.headers.authorization !== `Bearer ${ADMIN_TOKEN}`) return res.status(401).json({ error: "Unauthorized" });
+    if (!pool) return res.status(500).json({ error: "DB not connected" });
+    const { id } = req.params;
+    const { name } = req.body;
+    if (!name?.trim()) return res.status(400).json({ error: "Category name required" });
+    await pool.query(`UPDATE categories SET name = $1 WHERE id = $2`, [name.trim(), id]);
+    res.json({ success: true });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 app.delete("/api/admin/categories/:id", async (req, res) => {
   try {
     if (req.headers.authorization !== `Bearer ${ADMIN_TOKEN}`) {
@@ -542,6 +575,50 @@ app.delete("/api/admin/categories/:id", async (req, res) => {
     res.json({ success: true });
   } catch (error: any) {
     console.error("Delete Category Error:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post("/api/admin/categories/:id/subcategories", async (req, res) => {
+  try {
+    if (req.headers.authorization !== `Bearer ${ADMIN_TOKEN}`) return res.status(401).json({ error: "Unauthorized" });
+    if (!pool) return res.status(500).json({ error: "DB not connected" });
+    const { id } = req.params;
+    const { name } = req.body;
+    if (!name?.trim()) return res.status(400).json({ error: "Subcategory name required" });
+    const result = await pool.query(
+      `INSERT INTO subcategories (category_id, name) VALUES ($1, $2) ON CONFLICT (category_id, name) DO NOTHING RETURNING *`,
+      [id, name.trim()]
+    );
+    if (!result.rows.length) return res.status(409).json({ error: "Subcategory already exists" });
+    res.json(result.rows[0]);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.put("/api/admin/subcategories/:id", async (req, res) => {
+  try {
+    if (req.headers.authorization !== `Bearer ${ADMIN_TOKEN}`) return res.status(401).json({ error: "Unauthorized" });
+    if (!pool) return res.status(500).json({ error: "DB not connected" });
+    const { id } = req.params;
+    const { name } = req.body;
+    if (!name?.trim()) return res.status(400).json({ error: "Subcategory name required" });
+    await pool.query(`UPDATE subcategories SET name = $1 WHERE id = $2`, [name.trim(), id]);
+    res.json({ success: true });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.delete("/api/admin/subcategories/:id", async (req, res) => {
+  try {
+    if (req.headers.authorization !== `Bearer ${ADMIN_TOKEN}`) return res.status(401).json({ error: "Unauthorized" });
+    if (!pool) return res.status(500).json({ error: "DB not connected" });
+    const { id } = req.params;
+    await pool.query(`DELETE FROM subcategories WHERE id = $1`, [id]);
+    res.json({ success: true });
+  } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });

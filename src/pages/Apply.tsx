@@ -63,7 +63,7 @@ export default function Apply() {
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
-  const [categoriesList, setCategoriesList] = useState<{name: string, subcategories: string[]}[]>([]);
+  const [categoriesList, setCategoriesList] = useState<{name: string, subcategories: {id: number, name: string}[]}[]>([]);
   
   useEffect(() => {
     fetch('/api/categories')
@@ -447,7 +447,7 @@ export default function Apply() {
                           <select {...register('subcategory')} className="w-full px-4 py-3 rounded-lg border border-border focus:border-gold outline-none transition-colors bg-white appearance-none">
                             <option value="">Select a subcategory...</option>
                             {availableSubcategories.map(sub => (
-                              <option key={sub} value={sub}>{sub}</option>
+                              <option key={sub.id} value={sub.name}>{sub.name}</option>
                             ))}
                           </select>
                           {errors.subcategory && <p className="text-xs text-coral mt-1">{errors.subcategory.message}</p>}

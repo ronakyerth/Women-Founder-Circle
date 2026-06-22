@@ -48,7 +48,7 @@ export default function Members() {
   const [filterCategory, setFilterCategory] = useState('');
   const [filterSubCategory, setFilterSubCategory] = useState('');
   const [members, setMembers] = useState<any[]>([]);
-  const [apiCategories, setApiCategories] = useState<{name: string, subcategories: string[]}[] | null>(null);
+  const [apiCategories, setApiCategories] = useState<{name: string, subcategories: {id: number, name: string}[]}[] | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [errorData, setErrorData] = useState('');
@@ -103,7 +103,7 @@ export default function Members() {
        const selectedCatObj = apiCategories.find(c => c.name === filterCategory);
        return {
          categories: apiCategories.map(c => c.name),
-         subcategories: selectedCatObj ? selectedCatObj.subcategories : []
+         subcategories: selectedCatObj ? selectedCatObj.subcategories.map(s => s.name) : []
        };
     }
     

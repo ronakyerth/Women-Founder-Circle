@@ -299,6 +299,17 @@ app.post("/api/admin/members/bulk", async (req, res) => {
     
     // We do sequential inserts/updates
     for (const data of members) {
+      // Skip empty rows (no name and no business)
+      const founderName = (data.founder_name || '').toString().trim();
+      const businessName = (data.business_name || '').toString().trim();
+      if (!founderName && !businessName) continue;
+
+      // Convert Google Drive share URLs to direct image URLs
+      if (data.image_url && data.image_url.includes('drive.google.com')) {
+        const match = data.image_url.match(/\/d\/([\w-]+)/);
+        if (match) data.image_url = `https://lh3.googleusercontent.com/d/${match[1]}=w800`;
+      }
+
       // Find existing member by email or business_name
       const existing = await pool.query(
         `SELECT id FROM applications WHERE (email != '' AND LOWER(email) = LOWER($1)) OR (business_name != '' AND LOWER(business_name) = LOWER($2)) LIMIT 1`,
@@ -344,7 +355,7 @@ app.post("/api/admin/members/bulk", async (req, res) => {
             data.social_link || '', data.website || '', data.zone || '', data.area || '', data.pincode || '',
             data.category || '', data.subcategory || null, data.description || '', data.nature || '', data.has_gst || 'no', data.gst_number || '',
             data.ticket_size || '', data.unique_pitch || '', data.want_to_lead || 'no', data.lead_reason || '', data.goals || '',
-            data.can_dedicate_time || '', data.payment_status || 'wip', data.image_url || null
+            data.can_dedicate_time || '', data.payment_status || 'paid', data.image_url || null
           ]
         );
       }
@@ -375,6 +386,37 @@ app.post("/api/admin/members/bulk-delete", async (req, res) => {
     res.json({ success: true });
   } catch (error: any) {
     console.error("Bulk Delete Error:", error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Cleanup junk records (empty name + business_name) — called on startup and via admin
+async function cleanupJunkRecords() {
+  if (!pool) return;
+  try {
+    const result = await pool.query(
+      `DELETE FROM applications WHERE TRIM(COALESCE(founder_name,'')) = '' AND TRIM(COALESCE(business_name,'')) = ''`
+    );
+    if (result.rowCount && result.rowCount > 0) {
+      console.log(`Cleaned up ${result.rowCount} junk records`);
+    }
+  } catch (err) {
+    console.error("Cleanup error:", err);
+  }
+}
+cleanupJunkRecords();
+
+app.post("/api/admin/cleanup-junk", async (req, res) => {
+  try {
+    if (req.headers.authorization !== `Bearer ${ADMIN_TOKEN}`) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    if (!pool) return res.status(500).json({ error: "DB not connected" });
+    const result = await pool.query(
+      `DELETE FROM applications WHERE TRIM(COALESCE(founder_name,'')) = '' AND TRIM(COALESCE(business_name,'')) = ''`
+    );
+    res.json({ success: true, deleted: result.rowCount });
+  } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
 });

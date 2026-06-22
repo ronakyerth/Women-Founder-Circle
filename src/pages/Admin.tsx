@@ -246,12 +246,19 @@ export default function Admin() {
 
     Papa.parse(file, {
       header: true,
-      skipEmptyLines: true,
-      transformHeader: (header) => header.toLowerCase().trim().replace(/\\s+/g, '_'),
+      skipEmptyLines: 'greedy',
+      transformHeader: (header) => header.replace(/^\uFEFF/, '').toLowerCase().trim().replace(/\s+/g, '_'),
       complete: async (results) => {
-        if (results.errors.length) {
-          console.error("CSV Parse Errors:", results.errors);
-          alert("Error parsing CSV. Please check the console.");
+        // Filter out rows where both founder_name and business_name are empty/missing
+        const validRows = (results.data as any[]).filter((row: any) => {
+          const name = (row.founder_name || row['founder name'] || '').toString().trim();
+          const biz = (row.business_name || row['business name'] || '').toString().trim();
+          return name.length > 0 || biz.length > 0;
+        });
+
+        if (validRows.length === 0) {
+          alert('No valid member rows found in the file. Please check the CSV format.');
+          if (fileInputRef.current) fileInputRef.current.value = '';
           return;
         }
 
@@ -262,7 +269,7 @@ export default function Admin() {
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${token}`
             },
-            body: JSON.stringify({ members: results.data })
+            body: JSON.stringify({ members: validRows })
           });
           
           const data = await res.json();
@@ -279,7 +286,6 @@ export default function Admin() {
       }
     });
     
-    // Reset input
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -291,12 +297,18 @@ export default function Admin() {
 
     Papa.parse(file, {
       header: true,
-      skipEmptyLines: true,
-      transformHeader: (header) => header.toLowerCase().trim(),
+      skipEmptyLines: 'greedy',
+      transformHeader: (header) => header.replace(/^\uFEFF/, '').toLowerCase().trim(),
       complete: async (results) => {
-        if (results.errors.length) {
-          console.error("CSV Parse Errors:", results.errors);
-          alert("Error parsing CSV. Please check the console.");
+        // Filter out rows where category is empty
+        const validRows = (results.data as any[]).filter((row: any) => {
+          const cat = (row.category || '').toString().trim();
+          return cat.length > 0;
+        });
+
+        if (validRows.length === 0) {
+          alert('No valid category rows found. CSV must have a "category" column.');
+          if (categoriesFileInputRef.current) categoriesFileInputRef.current.value = '';
           return;
         }
 
@@ -307,7 +319,7 @@ export default function Admin() {
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${token}`
             },
-            body: JSON.stringify({ categories: results.data })
+            body: JSON.stringify({ categories: validRows })
           });
           
           const data = await res.json();
@@ -324,7 +336,6 @@ export default function Admin() {
       }
     });
     
-    // Reset input
     if (categoriesFileInputRef.current) {
       categoriesFileInputRef.current.value = '';
     }

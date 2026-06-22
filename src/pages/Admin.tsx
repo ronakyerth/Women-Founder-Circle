@@ -39,7 +39,7 @@ export default function Admin() {
 
   const [members, setMembers] = useState<Member[]>([]);
   const [categoriesList, setCategoriesList] = useState<CategoryItem[]>([]);
-  const [activeTab, setActiveTab] = useState<'members' | 'categories'>('members');
+  const [activeTab, setActiveTab] = useState<'members' | 'categories' | 'settings'>('members');
   const [loading, setLoading] = useState(false);
   const [editingMember, setEditingMember] = useState<Partial<Member> | null>(null);
   const [isAdding, setIsAdding] = useState(false);
@@ -415,6 +415,7 @@ export default function Admin() {
           <div className="space-x-4">
             <button onClick={() => setActiveTab('members')} className={`px-4 py-2 rounded-lg text-sm font-bold transition-colors ${activeTab === 'members' ? 'bg-gold text-primary' : 'bg-white border border-border'}`}>Members</button>
             <button onClick={() => setActiveTab('categories')} className={`px-4 py-2 rounded-lg text-sm font-bold transition-colors ${activeTab === 'categories' ? 'bg-gold text-primary' : 'bg-white border border-border'}`}>Categories</button>
+            <button onClick={() => setActiveTab('settings')} className={`px-4 py-2 rounded-lg text-sm font-bold transition-colors ${activeTab === 'settings' ? 'bg-gold text-primary' : 'bg-white border border-border'}`}>Settings</button>
             <button onClick={handleLogout} className="text-sm border-b border-muted text-muted hover:text-charcoal transition-colors ml-4">Logout</button>
           </div>
         </div>
@@ -727,6 +728,91 @@ export default function Admin() {
             </div>
           </>
         )}
+
+        {/* ── SETTINGS TAB ── */}
+        {activeTab === 'settings' && (
+          <SettingsTab token={token} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SettingsTab({ token }: { token: string }) {
+  const [price, setPrice] = React.useState<number | ''>('');
+  const [saving, setSaving] = React.useState(false);
+  const [message, setMessage] = React.useState('');
+  const [loaded, setLoaded] = React.useState(false);
+
+  React.useEffect(() => {
+    fetch('/api/settings/price')
+      .then(r => r.json())
+      .then(d => { setPrice(d.price || 4500); setLoaded(true); })
+      .catch(() => { setPrice(4500); setLoaded(true); });
+  }, []);
+
+  const save = async () => {
+    if (!price || Number(price) < 1) { setMessage('Please enter a valid price.'); return; }
+    setSaving(true);
+    setMessage('');
+    try {
+      const res = await fetch('/api/admin/settings/price', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ price: Number(price) }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setMessage(`✓ Membership price updated to ₹${Number(price).toLocaleString('en-IN')}`);
+      } else {
+        setMessage('Error: ' + (data.error || 'Unknown error'));
+      }
+    } catch (e: any) {
+      setMessage('Error: ' + e.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="max-w-lg">
+      <h2 className="font-serif text-2xl text-primary mb-2">Settings</h2>
+      <p className="text-muted text-sm mb-8">Configure platform-wide settings.</p>
+
+      <div className="bg-white rounded-2xl border border-border p-6 shadow-sm">
+        <h3 className="font-medium text-charcoal mb-1">Membership Price</h3>
+        <p className="text-sm text-muted mb-4">This price is charged to founders applying via the Apply page. Changes apply immediately to all new applications.</p>
+        <div className="flex items-center gap-3">
+          <span className="text-xl font-serif text-primary">₹</span>
+          <input
+            type="number"
+            min="1"
+            value={price}
+            onChange={e => setPrice(e.target.value === '' ? '' : Number(e.target.value))}
+            className="flex-1 border border-border rounded-lg px-4 py-2 text-lg font-medium focus:outline-none focus:ring-2 focus:ring-gold/40"
+            placeholder={loaded ? '' : 'Loading...'}
+          />
+          <button
+            onClick={save}
+            disabled={saving}
+            className="px-5 py-2 bg-gold text-primary rounded-lg font-bold hover:bg-[#E6B762] transition-colors disabled:opacity-50"
+          >
+            {saving ? 'Saving…' : 'Save'}
+          </button>
+        </div>
+        {message && (
+          <p className={`mt-3 text-sm ${message.startsWith('✓') ? 'text-green-600' : 'text-red-500'}`}>{message}</p>
+        )}
+      </div>
+
+      <div className="bg-white rounded-2xl border border-border p-6 shadow-sm mt-4">
+        <h3 className="font-medium text-charcoal mb-1">Confirmation Email</h3>
+        <p className="text-sm text-muted mb-2">After a successful payment, an automated confirmation email is sent to the founder with their payment receipt.</p>
+        <div className="flex items-center gap-2 mt-3">
+          <div className="w-2 h-2 rounded-full bg-green-500"></div>
+          <span className="text-sm text-green-700 font-medium">Email confirmation active via Resend</span>
+        </div>
+        <p className="text-xs text-muted mt-1">Sender: <span className="font-mono">onboarding@resend.dev</span></p>
       </div>
     </div>
   );

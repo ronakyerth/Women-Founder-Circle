@@ -6,6 +6,7 @@ const { Pool } = pkg;
 import Razorpay from "razorpay";
 import crypto from "crypto";
 import dotenv from "dotenv";
+import { Resend } from "resend";
 
 dotenv.config();
 
@@ -38,10 +39,16 @@ async function initializeDB() {
         name VARCHAR(255) NOT NULL,
         UNIQUE(category_id, name)
       );
+      CREATE TABLE IF NOT EXISTS settings (
+        key VARCHAR(100) PRIMARY KEY,
+        value TEXT NOT NULL
+      );
       ALTER TABLE applications ADD COLUMN IF NOT EXISTS image_url VARCHAR(1000);
       ALTER TABLE applications ADD COLUMN IF NOT EXISTS subcategory VARCHAR(255);
       ALTER TABLE applications ALTER COLUMN image_url TYPE TEXT;
     `);
+    // Seed default membership price if not set
+    await pool.query(`INSERT INTO settings (key, value) VALUES ('membership_price', '4500') ON CONFLICT (key) DO NOTHING`);
     console.log("DB schema synchronized");
   } catch (err) {
     console.error("DB schema sync error (might already exist or permission issue):", err);
@@ -56,6 +63,107 @@ const razorpay = (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET
       key_secret: process.env.RAZORPAY_KEY_SECRET,
     })
   : null;
+
+// Initialize Resend
+const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
+
+// Helper: get membership price from DB (in rupees)
+async function getMembershipPrice(): Promise<number> {
+  if (!pool) return 4500;
+  try {
+    const r = await pool.query(`SELECT value FROM settings WHERE key = 'membership_price'`);
+    return r.rows.length ? parseInt(r.rows[0].value, 10) || 4500 : 4500;
+  } catch { return 4500; }
+}
+
+// Helper: send payment confirmation email
+async function sendConfirmationEmail(to: string, founderName: string, businessName: string, amount: number, transactionId: string) {
+  if (!resend) { console.warn("Resend not configured, skipping email"); return; }
+  try {
+    const date = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    await resend.emails.send({
+      from: "Women Founders Circle <onboarding@resend.dev>",
+      to: [to],
+      subject: "🎉 Welcome to Women Founders Circle — Payment Confirmed!",
+      html: `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#FAF7F2;font-family:Georgia,serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#FAF7F2;padding:40px 20px;">
+    <tr><td align="center">
+      <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #E8E0D5;">
+        <!-- Header -->
+        <tr><td style="background:#3D1E5C;padding:40px;text-align:center;">
+          <h1 style="margin:0;color:#C9973A;font-family:Georgia,serif;font-size:28px;letter-spacing:1px;">Women Founders Circle</h1>
+          <p style="margin:8px 0 0;color:#ffffff99;font-size:13px;letter-spacing:2px;text-transform:uppercase;">Membership Confirmed</p>
+        </td></tr>
+        <!-- Body -->
+        <tr><td style="padding:40px;">
+          <p style="color:#3D1E5C;font-size:22px;margin:0 0 8px;">Dear ${founderName},</p>
+          <p style="color:#666;font-size:15px;line-height:1.6;margin:0 0 24px;">
+            Welcome to the circle! Your membership for <strong>${businessName}</strong> has been successfully confirmed. We're thrilled to have you as a founding member.
+          </p>
+          <!-- Receipt box -->
+          <table width="100%" cellpadding="0" cellspacing="0" style="background:#FAF7F2;border-radius:12px;padding:24px;margin-bottom:24px;">
+            <tr><td>
+              <h3 style="margin:0 0 16px;color:#3D1E5C;font-size:16px;">Payment Receipt</h3>
+              <table width="100%" cellpadding="6" cellspacing="0">
+                <tr><td style="color:#888;font-size:13px;">Date</td><td style="color:#333;font-size:13px;text-align:right;">${date}</td></tr>
+                <tr><td style="color:#888;font-size:13px;">Founder Name</td><td style="color:#333;font-size:13px;text-align:right;">${founderName}</td></tr>
+                <tr><td style="color:#888;font-size:13px;">Business</td><td style="color:#333;font-size:13px;text-align:right;">${businessName}</td></tr>
+                <tr><td style="color:#888;font-size:13px;">Transaction ID</td><td style="color:#333;font-size:13px;text-align:right;font-family:monospace;">${transactionId}</td></tr>
+                <tr style="border-top:1px solid #E8E0D5;">
+                  <td style="color:#3D1E5C;font-size:15px;font-weight:bold;padding-top:12px;">Amount Paid</td>
+                  <td style="color:#C9973A;font-size:18px;font-weight:bold;text-align:right;padding-top:12px;">₹${amount.toLocaleString('en-IN')}</td>
+                </tr>
+                <tr><td colspan="2" style="text-align:center;padding-top:8px;">
+                  <span style="background:#E6F4EA;color:#2E7D32;font-size:12px;padding:4px 12px;border-radius:20px;">✓ Payment Successful</span>
+                </td></tr>
+              </table>
+            </td></tr>
+          </table>
+          <!-- Next steps -->
+          <h3 style="color:#3D1E5C;font-size:16px;margin:0 0 16px;">What happens next?</h3>
+          <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
+            <tr><td style="padding:8px 0;">
+              <span style="font-size:20px;">📱</span>
+              <span style="color:#555;font-size:14px;margin-left:10px;">You'll be added to your Zone's WhatsApp group soon.</span>
+            </td></tr>
+            <tr><td style="padding:8px 0;">
+              <span style="font-size:20px;">🤝</span>
+              <span style="color:#555;font-size:14px;margin-left:10px;">A WFC representative will call you within 48 business hours.</span>
+            </td></tr>
+            <tr><td style="padding:8px 0;">
+              <span style="font-size:20px;">❓</span>
+              <span style="color:#555;font-size:14px;margin-left:10px;">For any doubts, WhatsApp <strong>Swati at +91 97678 72516</strong>.</span>
+            </td></tr>
+          </table>
+          <!-- Spam notice -->
+          <table width="100%" cellpadding="16" cellspacing="0" style="background:#FFF8E1;border-radius:8px;border-left:4px solid #C9973A;margin-bottom:24px;">
+            <tr><td>
+              <p style="margin:0;color:#7A5C00;font-size:13px;line-height:1.5;">
+                📬 <strong>Please check your spam/junk folder</strong> for future WFC communications — our emails may sometimes land there. Mark us as safe to stay updated!
+              </p>
+            </td></tr>
+          </table>
+        </td></tr>
+        <!-- Footer -->
+        <tr><td style="background:#3D1E5C;padding:24px;text-align:center;">
+          <p style="margin:0;color:#ffffff66;font-size:12px;">Women Founders Circle — Bangalore Women Power Initiative</p>
+          <p style="margin:4px 0 0;color:#ffffff44;font-size:11px;">This is an automated payment confirmation. Please do not reply to this email.</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`
+    });
+    console.log(`Confirmation email sent to ${to}`);
+  } catch (err) {
+    console.error("Email send error (non-fatal):", err);
+  }
+}
 
 // Ensure database table exists if connected
 if (pool) {
@@ -92,16 +200,46 @@ if (pool) {
   `).catch(err => console.error("Error creating table:", err));
 }
 
+// --- Settings API ---
+app.get("/api/settings/price", async (req, res) => {
+  try {
+    const price = await getMembershipPrice();
+    res.json({ price });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.put("/api/admin/settings/price", async (req, res) => {
+  try {
+    if (req.headers.authorization !== `Bearer ${ADMIN_TOKEN}`) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    if (!pool) return res.status(500).json({ error: "DB not connected" });
+    const { price } = req.body;
+    const parsed = parseInt(price, 10);
+    if (!parsed || parsed < 1) return res.status(400).json({ error: "Invalid price" });
+    await pool.query(`INSERT INTO settings (key, value) VALUES ('membership_price', $1) ON CONFLICT (key) DO UPDATE SET value = $1`, [parsed.toString()]);
+    res.json({ success: true, price: parsed });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // API Routes
 app.post("/api/register", async (req, res) => {
   try {
     const data = req.body;
     
+    // Get dynamic membership price
+    const priceInRupees = await getMembershipPrice();
+    const priceInPaise = priceInRupees * 100;
+
     // Create Razorpay Order
     let order: any = null;
     if (razorpay) {
       order = await razorpay.orders.create({
-        amount: 450000, // Amount in paise (₹4500)
+        amount: priceInPaise,
         currency: "INR",
         receipt: `receipt_${Date.now()}`
       });
@@ -132,7 +270,8 @@ app.post("/api/register", async (req, res) => {
       success: true,
       order: order,
       applicationId: applicationId,
-      razorpayKeyId: process.env.RAZORPAY_KEY_ID || null
+      razorpayKeyId: process.env.RAZORPAY_KEY_ID || null,
+      membershipPrice: priceInRupees
     });
   } catch (error: any) {
     console.error("Register Error:", error);
@@ -156,14 +295,36 @@ app.post("/api/verify-payment", async (req, res) => {
       .digest("hex");
 
     if (expectedSignature === razorpay_signature) {
+      let founderEmail = '';
+      let founderName = '';
+      let businessName = '';
+      let amountPaid = 4500;
+
       if (pool && applicationId) {
-        // Update database
+        // Update payment status to paid
         await pool.query(
           `UPDATE applications SET payment_status = 'paid', razorpay_payment_id = $1 WHERE id = $2`,
           [razorpay_payment_id, applicationId]
         );
+        // Fetch applicant details for email
+        const appRow = await pool.query(
+          `SELECT email, founder_name, business_name FROM applications WHERE id = $1`,
+          [applicationId]
+        );
+        if (appRow.rows.length) {
+          founderEmail = appRow.rows[0].email;
+          founderName = appRow.rows[0].founder_name;
+          businessName = appRow.rows[0].business_name;
+        }
+        amountPaid = await getMembershipPrice();
       }
-      res.json({ success: true, message: "Payment verified successfully" });
+
+      // Send confirmation email (non-blocking)
+      if (founderEmail) {
+        sendConfirmationEmail(founderEmail, founderName, businessName, amountPaid, razorpay_payment_id);
+      }
+
+      res.json({ success: true, message: "Payment verified successfully", amountPaid, founderName });
     } else {
       res.status(400).json({ success: false, error: "Invalid signature" });
     }

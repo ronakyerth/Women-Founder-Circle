@@ -64,17 +64,20 @@ export default function Apply() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
   const [categoriesList, setCategoriesList] = useState<{name: string, subcategories: {id: number, name: string}[]}[]>([]);
-  
+  const [membershipPrice, setMembershipPrice] = useState(4500);
+
   useEffect(() => {
     fetch('/api/categories')
       .then(res => res.json())
-      .then(data => {
-        setCategoriesList(data || []);
-      })
-      .catch(err => {
-        console.error("Error fetching categories:", err);
-        setCategoriesList([]);
-      });
+      .then(data => { setCategoriesList(data || []); })
+      .catch(err => { console.error("Error fetching categories:", err); setCategoriesList([]); });
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/settings/price')
+      .then(res => res.json())
+      .then(data => { if (data.price) setMembershipPrice(data.price); })
+      .catch(() => {});
   }, []);
 
   const { register, handleSubmit, watch, trigger, setValue, formState: { errors } } = useReactHookForm<FormData>({
@@ -166,7 +169,7 @@ export default function Apply() {
             });
             const verifyResult = await verifyRes.json();
             if (verifyResult.success) {
-              navigate('/apply/success', { state: { founderName: data.founderName, amountPaid: 4500, transactionId: response.razorpay_payment_id }});
+              navigate('/apply/success', { state: { founderName: data.founderName, amountPaid: verifyResult.amountPaid || membershipPrice, transactionId: response.razorpay_payment_id, businessName: data.businessName }});
             } else {
               alert('Payment verification failed. Please contact support.');
               setIsSubmitting(false);
@@ -198,7 +201,7 @@ export default function Apply() {
         console.warn('Razorpay keys not configured. Simulating success.');
         setTimeout(() => {
           setIsSubmitting(false);
-          navigate('/apply/success', { state: { founderName: data.founderName, amountPaid: 4500, transactionId: `sim_${Date.now()}` }});
+          navigate('/apply/success', { state: { founderName: data.founderName, amountPaid: membershipPrice, transactionId: `sim_${Date.now()}`, businessName: data.businessName }});
         }, 1500);
       }
     } catch (e: any) {
@@ -619,13 +622,13 @@ export default function Apply() {
                           <div className="space-y-3 text-sm text-white/80 mb-6 pb-6 border-b border-white/10">
                             <div className="flex justify-between">
                               <span>Annual Founder Pass</span>
-                              <span>₹4,500.00</span>
+                              <span>₹{membershipPrice.toLocaleString('en-IN')}.00</span>
                             </div>
                           </div>
                           
                           <div className="flex justify-between items-end mb-8">
                             <span className="text-sm font-bold">Total Pay</span>
-                            <span className="font-serif text-3xl tracking-tight leading-none">₹4,500</span>
+                            <span className="font-serif text-3xl tracking-tight leading-none">₹{membershipPrice.toLocaleString('en-IN')}</span>
                           </div>
 
                           <label className="flex items-start gap-3 cursor-pointer mb-6 group">
@@ -637,7 +640,7 @@ export default function Apply() {
                           {errors.termsAccepted && <p className="text-xs text-coral -mt-4 mb-4">{errors.termsAccepted.message}</p>}
 
                           <MagneticButton type="submit" disabled={isSubmitting} className="w-full h-14 bg-gold text-primary hover:bg-[#E6B762]">
-                            {isSubmitting ? 'Processing...' : 'Pay ₹4,500 via Razorpay →'}
+                            {isSubmitting ? 'Processing...' : `Pay ₹${membershipPrice.toLocaleString('en-IN')} via Razorpay →`}
                           </MagneticButton>
                           <p className="text-[10px] text-center text-white/40 mt-4">Secure payment via UPI, Cards, Net Banking</p>
                         </div>

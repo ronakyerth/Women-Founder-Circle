@@ -6,9 +6,10 @@ import jsPDF from 'jspdf';
 
 export default function ApplySuccess() {
   const location = useLocation();
-  const state = location.state as { founderName?: string, amountPaid?: number, transactionId?: string } | null;
+  const state = location.state as { founderName?: string, businessName?: string, amountPaid?: number, transactionId?: string } | null;
   
   const founderName = state?.founderName || 'Founder';
+  const businessName = state?.businessName || '';
   const amountPaid = state?.amountPaid || 4500;
   const transactionId = state?.transactionId || `WFC_${Date.now()}`;
 
@@ -20,31 +21,69 @@ export default function ApplySuccess() {
 
   const downloadReceipt = () => {
     const doc = new jsPDF();
+    const date = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    // Header bar
+    doc.setFillColor(61, 30, 92);
+    doc.rect(0, 0, 210, 40, 'F');
+    doc.setTextColor(201, 151, 58);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(22);
-    doc.text("Women Founders Circle", 20, 30);
-    
-    doc.setFontSize(12);
+    doc.setFontSize(20);
+    doc.text("Women Founders Circle", 105, 18, { align: 'center' });
+    doc.setFontSize(9);
+    doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "normal");
-    doc.text("An initiative from BWP - Bangalore Women Power", 20, 40);
-    
-    doc.setLineWidth(0.5);
-    doc.line(20, 45, 190, 45);
+    doc.text("An initiative from BWP — Bangalore Women Power", 105, 28, { align: 'center' });
+    doc.text("MEMBERSHIP PAYMENT RECEIPT", 105, 36, { align: 'center' });
 
+    // Body
+    doc.setTextColor(50, 50, 50);
     doc.setFont("helvetica", "bold");
-    doc.text("Payment Acknowledgement", 20, 60);
+    doc.setFontSize(14);
+    doc.text("Payment Acknowledgement", 20, 58);
+
+    doc.setDrawColor(200, 200, 200);
+    doc.line(20, 62, 190, 62);
 
     doc.setFont("helvetica", "normal");
-    doc.text(`Date: ${new Date().toLocaleDateString()}`, 20, 75);
-    doc.text(`Founder Name: ${founderName}`, 20, 85);
-    doc.text(`Transaction ID: ${transactionId}`, 20, 95);
-    doc.text(`Amount Paid: Rs. ${amountPaid}`, 20, 105);
-    doc.text(`Status: SUCCESS`, 20, 115);
+    doc.setFontSize(11);
+    const rows = [
+      ["Date", date],
+      ["Founder Name", founderName],
+      ["Business Name", businessName || "—"],
+      ["Transaction ID", transactionId],
+      ["Membership Type", "Annual Founder Pass"],
+      ["Amount Paid", `Rs. ${amountPaid.toLocaleString('en-IN')}`],
+      ["Payment Status", "SUCCESS"],
+    ];
+    let y = 74;
+    rows.forEach(([label, val]) => {
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(100, 100, 100);
+      doc.text(label + ":", 20, y);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(30, 30, 30);
+      doc.text(val, 80, y);
+      y += 10;
+    });
 
-    doc.line(20, 125, 190, 125);
+    // Green success badge
+    doc.setFillColor(230, 244, 234);
+    doc.roundedRect(20, y + 5, 80, 12, 3, 3, 'F');
+    doc.setTextColor(46, 125, 50);
+    doc.setFont("helvetica", "bold");
     doc.setFontSize(10);
-    doc.text("Welcome to the Circle. A Women Founder Representative will contact you", 20, 135);
-    doc.text("in 48 business hours and update on the next steps.", 20, 142);
+    doc.text("✓  Payment Verified", 60, y + 13, { align: 'center' });
+
+    // Footer note
+    y += 30;
+    doc.setDrawColor(200, 200, 200);
+    doc.line(20, y, 190, y);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(130, 130, 130);
+    doc.text("Welcome to the Circle! A WFC representative will contact you within 48 business hours.", 20, y + 10);
+    doc.text("For any queries, WhatsApp Swati at +91 97678 72516.", 20, y + 18);
 
     doc.save(`WFC_Receipt_${transactionId}.pdf`);
   };
@@ -78,8 +117,9 @@ export default function ApplySuccess() {
           </div>
           
           <h1 className="font-serif text-5xl md:text-6xl text-primary mb-2 tracking-tight">Welcome to the Circle, <br/> {founderName}.</h1>
-          <p className="text-gold font-medium uppercase tracking-widest text-sm mb-2">You're Founding Member #021</p>
-          <p className="text-charcoal font-medium text-lg mb-12">Amount Paid: ₹{amountPaid}</p>
+          <p className="text-gold font-medium uppercase tracking-widest text-sm mb-2">Membership Confirmed</p>
+          <p className="text-charcoal font-medium text-lg mb-4">Amount Paid: ₹{amountPaid.toLocaleString('en-IN')}</p>
+          <p className="text-sm text-muted mb-12">Transaction ID: <span className="font-mono text-charcoal">{transactionId}</span></p>
         </motion.div>
 
         <motion.div
@@ -92,18 +132,18 @@ export default function ApplySuccess() {
           
           <div className="space-y-6">
             <div className="flex gap-4">
-              <div className="w-10 h-10 shrink-0 bg-trust rounded-full flex items-center justify-center text-xl">📱</div>
-              <div>
-                <h4 className="font-medium text-charcoal mb-1">Check your WhatsApp</h4>
-                <p className="text-sm text-muted">You've been added to your Zone's official group. Introduce yourself!</p>
-              </div>
-            </div>
-            
-            <div className="flex gap-4">
               <div className="w-10 h-10 shrink-0 bg-trust rounded-full flex items-center justify-center text-xl">📧</div>
               <div>
-                <h4 className="font-medium text-charcoal mb-1">Look for the Welcome Pack</h4>
-                <p className="text-sm text-muted">An email with your workshop calendar and badge is on its way.</p>
+                <h4 className="font-medium text-charcoal mb-1">Check your email inbox</h4>
+                <p className="text-sm text-muted">A payment confirmation email has been sent to you. <strong>Also check your spam/junk folder</strong> — it may land there.</p>
+              </div>
+            </div>
+
+            <div className="flex gap-4">
+              <div className="w-10 h-10 shrink-0 bg-trust rounded-full flex items-center justify-center text-xl">📱</div>
+              <div>
+                <h4 className="font-medium text-charcoal mb-1">WhatsApp Swati for any doubts</h4>
+                <p className="text-sm text-muted">Reach out to <strong>Swati at +91 97678 72516</strong> on WhatsApp for any questions about your membership.</p>
               </div>
             </div>
             
@@ -111,7 +151,15 @@ export default function ApplySuccess() {
               <div className="w-10 h-10 shrink-0 bg-trust rounded-full flex items-center justify-center text-xl">🤝</div>
               <div>
                 <h4 className="font-medium text-charcoal mb-1">Onboarding Call</h4>
-                <p className="text-sm text-muted">A Women Founder Representative will contact you in 48 business hours and update on the next steps.</p>
+                <p className="text-sm text-muted">A Women Founder Representative will contact you within 48 business hours with your next steps.</p>
+              </div>
+            </div>
+
+            <div className="flex gap-4">
+              <div className="w-10 h-10 shrink-0 bg-trust rounded-full flex items-center justify-center text-xl">🏆</div>
+              <div>
+                <h4 className="font-medium text-charcoal mb-1">You're in the Circle!</h4>
+                <p className="text-sm text-muted">You'll be added to your Zone's official WhatsApp group. Get ready to connect, collaborate, and grow.</p>
               </div>
             </div>
           </div>

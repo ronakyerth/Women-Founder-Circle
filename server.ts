@@ -84,7 +84,7 @@ if (pool) {
       goals TEXT,
       can_dedicate_time VARCHAR(10),
       referral_code VARCHAR(100),
-      payment_status VARCHAR(50) DEFAULT 'pending',
+      payment_status VARCHAR(50) DEFAULT 'wip',
       razorpay_order_id VARCHAR(255),
       razorpay_payment_id VARCHAR(255),
       created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -273,7 +273,7 @@ app.post("/api/admin/members", async (req, res) => {
         data.social_link || '', data.website || '', data.zone || '', data.area || '', data.pincode || '',
         data.category || '', data.subcategory || null, data.description || '', data.nature || '', data.has_gst || 'no', data.gst_number || '',
         data.ticket_size || '', data.unique_pitch || '', data.want_to_lead || 'no', data.lead_reason || '', data.goals || '',
-        data.can_dedicate_time || '', data.payment_status || 'paid', data.image_url || null
+        data.can_dedicate_time || '', data.payment_status || 'wip', data.image_url || null
       ]
     );
     res.json({ success: true });
@@ -327,7 +327,7 @@ app.post("/api/admin/members/bulk", async (req, res) => {
             data.founder_name || '', data.whatsapp || '', data.address || '', 
             data.social_link || '', data.website || '', data.zone || '', 
             data.area || '', data.pincode || '', data.category || '', 
-            data.subcategory || null, data.image_url || null, data.payment_status || 'paid', id
+            data.subcategory || null, data.image_url || null, data.payment_status || 'wip', id
           ]
         );
       } else {
@@ -344,7 +344,7 @@ app.post("/api/admin/members/bulk", async (req, res) => {
             data.social_link || '', data.website || '', data.zone || '', data.area || '', data.pincode || '',
             data.category || '', data.subcategory || null, data.description || '', data.nature || '', data.has_gst || 'no', data.gst_number || '',
             data.ticket_size || '', data.unique_pitch || '', data.want_to_lead || 'no', data.lead_reason || '', data.goals || '',
-            data.can_dedicate_time || '', data.payment_status || 'paid', data.image_url || null
+            data.can_dedicate_time || '', data.payment_status || 'wip', data.image_url || null
           ]
         );
       }
@@ -398,7 +398,7 @@ app.put("/api/admin/members/:id", async (req, res) => {
       [
         data.business_name || '', data.founder_name || '', data.whatsapp || '', data.email || '', data.address || '',
         data.social_link || '', data.website || '', data.zone || '', data.area || '', data.pincode || '',
-        data.category || '', data.subcategory || null, data.description || '', data.nature || '', data.payment_status || 'paid', data.image_url || null, id
+        data.category || '', data.subcategory || null, data.description || '', data.nature || '', data.payment_status || 'wip', data.image_url || null, id
       ]
     );
     res.json({ success: true });

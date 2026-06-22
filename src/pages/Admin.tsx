@@ -445,8 +445,8 @@ export default function Admin() {
               </div>
               <div>
                 <label className="block text-xs text-muted mb-1">Payment Status</label>
-                <select value={editingMember.payment_status || 'pending'} onChange={e => setEditingMember({...editingMember, payment_status: e.target.value})} className="w-full border p-2 rounded">
-                  <option value="pending">Pending</option>
+                <select value={editingMember.payment_status || 'wip'} onChange={e => setEditingMember({...editingMember, payment_status: e.target.value})} className="w-full border p-2 rounded">
+                  <option value="wip">WIP</option>
                   <option value="paid">Paid</option>
                   <option value="failed">Failed</option>
                 </select>
@@ -512,7 +512,9 @@ export default function Admin() {
                     <td className="p-4">
                       {member.payment_status === 'paid' ? 
                         <span className="text-xs bg-[#E6B762]/20 text-primary px-2 py-1 rounded font-medium">Paid</span> :
-                        <span className="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded">Pending</span>
+                       member.payment_status === 'failed' ?
+                        <span className="text-xs bg-red-100 text-red-600 px-2 py-1 rounded font-medium">Failed</span> :
+                        <span className="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded font-medium">WIP</span>
                       }
                     </td>
                     <td className="p-4 text-right space-x-3">

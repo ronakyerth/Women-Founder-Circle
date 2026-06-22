@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { Check, ChevronRight } from 'lucide-react';
@@ -63,6 +63,9 @@ export default function Apply() {
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  const rzpRef = useRef<any>(null);
+  const pendingAppRef = useRef<{ applicationId: number | null; founderName: string; businessName: string } | null>(null);
+  const navigatedRef = useRef(false);
   const [categoriesList, setCategoriesList] = useState<{name: string, subcategories: {id: number, name: string}[]}[]>([]);
   const [membershipPrice, setMembershipPrice] = useState(4500);
 
@@ -148,6 +151,20 @@ export default function Apply() {
           throw new Error('Razorpay SDK failed to load');
         }
 
+        // Store pending app info for ondismiss polling (UPI QR fallback)
+        pendingAppRef.current = {
+          applicationId: result.applicationId,
+          founderName: data.founderName,
+          businessName: data.businessName,
+        };
+
+        navigatedRef.current = false;
+        const goToSuccess = (founderName: string, businessName: string, amountPaid: number, transactionId: string) => {
+          if (navigatedRef.current) return;
+          navigatedRef.current = true;
+          navigate('/apply/success', { state: { founderName, businessName, amountPaid, transactionId } });
+        };
+
         const options = {
           key: rzpKey,
           amount: result.order.amount,
@@ -156,22 +173,29 @@ export default function Apply() {
           description: 'Annual Membership fee',
           order_id: result.order.id,
           handler: async function (response: any) {
-            // Verify payment
-            const verifyRes = await fetch('/api/verify-payment', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                applicationId: result.applicationId
-              }),
-            });
-            const verifyResult = await verifyRes.json();
-            if (verifyResult.success) {
-              navigate('/apply/success', { state: { founderName: data.founderName, amountPaid: verifyResult.amountPaid || membershipPrice, transactionId: response.razorpay_payment_id, businessName: data.businessName }});
-            } else {
-              alert('Payment verification failed. Please contact support.');
+            try {
+              // Close modal first so navigate works cleanly
+              if (rzpRef.current) rzpRef.current.close();
+
+              const verifyRes = await fetch('/api/verify-payment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature,
+                  applicationId: result.applicationId
+                }),
+              });
+              const verifyResult = await verifyRes.json();
+              if (verifyResult.success) {
+                goToSuccess(data.founderName, data.businessName, verifyResult.amountPaid || membershipPrice, response.razorpay_payment_id);
+              } else {
+                alert('Payment verification failed. Please contact support with ID: ' + response.razorpay_payment_id);
+                setIsSubmitting(false);
+              }
+            } catch (err) {
+              console.error('Verify error:', err);
               setIsSubmitting(false);
             }
           },
@@ -184,15 +208,40 @@ export default function Apply() {
             color: '#3D1E5C',
           },
           modal: {
-            ondismiss: function() {
-              setIsSubmitting(false);
+            // UPI QR fix: when modal closes (user paid via QR and modal auto-dismissed
+            // or user manually closed), poll the server to detect completed payments
+            ondismiss: async function() {
+              const pending = pendingAppRef.current;
+              if (!pending?.applicationId) {
+                setIsSubmitting(false);
+                return;
+              }
+              try {
+                // Poll up to 3 times with 1.5s gaps to catch async UPI confirmations
+                let paid = false;
+                for (let i = 0; i < 3; i++) {
+                  await new Promise(r => setTimeout(r, i === 0 ? 500 : 1500));
+                  const res = await fetch(`/api/payment-status/${pending.applicationId}`);
+                  const data = await res.json();
+                  if (data.paid) {
+                    paid = true;
+                    goToSuccess(data.founderName || pending.founderName, data.businessName || pending.businessName, data.amountPaid || membershipPrice, data.transactionId);
+                    break;
+                  }
+                }
+                if (!paid) setIsSubmitting(false);
+              } catch {
+                setIsSubmitting(false);
+              }
             }
           }
         };
 
         const rzp1 = new (window as any).Razorpay(options);
+        rzpRef.current = rzp1;
         rzp1.on('payment.failed', function (response: any) {
-          alert('Payment failed: ' + response.error.description);
+          console.error('Payment failed:', response.error);
+          alert('Payment failed: ' + (response.error?.description || 'Please try again.'));
           setIsSubmitting(false);
         });
         rzp1.open();

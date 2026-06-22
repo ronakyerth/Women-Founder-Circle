@@ -279,6 +279,31 @@ app.post("/api/register", async (req, res) => {
   }
 });
 
+// Check if an application's payment was completed (used as UPI QR fallback)
+app.get("/api/payment-status/:applicationId", async (req, res) => {
+  try {
+    if (!pool) return res.json({ paid: false });
+    const { applicationId } = req.params;
+    const result = await pool.query(
+      `SELECT payment_status, razorpay_payment_id, founder_name, business_name, email FROM applications WHERE id = $1`,
+      [applicationId]
+    );
+    if (!result.rows.length) return res.json({ paid: false });
+    const row = result.rows[0];
+    const paid = row.payment_status === 'paid';
+    const price = await getMembershipPrice();
+    res.json({
+      paid,
+      founderName: row.founder_name,
+      businessName: row.business_name,
+      transactionId: row.razorpay_payment_id || '',
+      amountPaid: price
+    });
+  } catch (error: any) {
+    res.status(500).json({ paid: false, error: error.message });
+  }
+});
+
 app.post("/api/verify-payment", async (req, res) => {
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, applicationId } = req.body;
